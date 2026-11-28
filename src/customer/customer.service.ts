@@ -498,69 +498,6 @@ export class CustomerService {
       .replace(/-+$/, '');
   }
 
-  async getStoreCategories() {
-    const categories = await this.categoryRepository
-      .createQueryBuilder('category')
-      .leftJoinAndSelect('category.parent', 'parent')
-      .where('category.isActive = :isActive', { isActive: true })
-      .orderBy('category.categoryName', 'ASC')
-      .getMany();
-
-    const rows = await Promise.all(
-      categories.map(async (category) => {
-        const productCount = await this.productRepository.count({
-          where: {
-            isActive: true,
-            category: { id: category.id },
-          },
-        });
-
-        return {
-          id: category.id,
-          name: category.categoryName,
-          slug: category.categorySlug,
-          description: category.description || '',
-          shortDescription: category.shortDescription || '',
-          image: pickOptimizedImageUrl(categoryImageSource(category), 400),
-          mobileImage: pickOptimizedImageUrl(
-            categoryMobileImageSource(category),
-            400,
-          ),
-          bannerImage: category.bannerImage || null,
-          productCount,
-          parentId: category.parent?.id ?? null,
-          href: category.categorySlug
-            ? `/category/${encodeURIComponent(category.categorySlug)}`
-            : `/products`,
-        };
-      }),
-    );
-
-    return successResponse(
-      { rows, count: rows.length },
-      'Categories retrieved successfully',
-    );
-  }
-
-  async getStoreCategoryBySlug(slug: string) {
-    const category = await this.categoryRepository.findOne({
-      where: {
-        categorySlug: ILike(slug.trim()),
-        isActive: true,
-      },
-      relations: { parent: true },
-    });
-
-    if (!category) {
-      throw new NotFoundException('Category not found');
-    }
-
-    return successResponse(
-      category,
-      'Category retrieved successfully',
-    );
-  }
-
   async searchStore(q?: string, limitRaw?: string | number) {
     const query = String(q || '')
       .trim()
@@ -2706,8 +2643,22 @@ export class CustomerService {
     );
   }
 
-  async getHomepageReviews() {
-    const reviews = await this.dataSource
+  async getHomepageReviews(query: {
+    pageNumber?: string | number;
+    pageSize?: string | number;
+  } = {}) {
+    const requestedPageNumber = Number(query.pageNumber);
+    const requestedPageSize = Number(query.pageSize);
+    const pageNumber =
+      Number.isSafeInteger(requestedPageNumber) && requestedPageNumber > 0
+        ? requestedPageNumber
+        : 1;
+    const pageSize =
+      Number.isSafeInteger(requestedPageSize) && requestedPageSize > 0
+        ? Math.min(requestedPageSize, 50)
+        : 10;
+
+    const [reviews, count] = await this.dataSource
       .getRepository(Review)
       .createQueryBuilder('review')
       .innerJoinAndSelect('review.product', 'product')
@@ -2729,8 +2680,10 @@ export class CustomerService {
       .andWhere('review.comment IS NOT NULL')
       .andWhere("TRIM(review.comment) <> ''")
       .orderBy('review.createdAt', 'DESC')
-      .take(3)
-      .getMany();
+      .addOrderBy('review.id', 'DESC')
+      .skip((pageNumber - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
 
     return successResponse(
       {
@@ -2748,6 +2701,7 @@ export class CustomerService {
           productName: review.product?.productName || '',
           createdAt: review.createdAt,
         })),
+        count,
       },
       'Approved homepage reviews retrieved successfully.',
     );

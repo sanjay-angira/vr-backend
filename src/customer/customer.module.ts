@@ -29,6 +29,7 @@ import { RecentlyViewed } from 'src/entities/recently-viewed/recently-viewed.ent
 import { CustomerRecentlyViewedService } from './customer-recently-viewed.service';
 import { Offer } from 'src/entities/product/offer.entity';
 import { ShippingModule } from 'src/shipping/shipping.module';
+import { CustomerCategoryService } from './customer-category.service';
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { ShippingModule } from 'src/shipping/shipping.module';
     CustomerAddressService,
     CustomerWishlistService,
     CustomerRecentlyViewedService,
+    CustomerCategoryService,
   ],
 })
 export class CustomerModule {}

@@ -38,6 +38,7 @@ import { ApplyCouponDto } from 'src/dto/coupon.dto';
 import { AddRecentlyViewedDto } from 'src/dto/recently-viewed.dto';
 import { CustomerRecentlyViewedService } from './customer-recently-viewed.service';
 import { CustomerApi } from 'src/commonServices/admin-api.decorator';
+import { CustomerCategoryService } from './customer-category.service';
 
 type CustomerRequest = Request & { customerId?: number };
 type AuthenticatedCustomerRequest = Request & { customerId: number };
@@ -51,6 +52,7 @@ export class CustomerController {
     private readonly customerAddressService: CustomerAddressService,
     private readonly customerWishlistService: CustomerWishlistService,
     private readonly customerRecentlyViewedService: CustomerRecentlyViewedService,
+    private readonly customerCategoryService: CustomerCategoryService,
   ) {}
 
   @Get('banners')
@@ -122,16 +124,34 @@ export class CustomerController {
   }
 
   @Get('categories')
-  @ApiOperation({ summary: 'Get all published product categories for website' })
-  async getCategories() {
-    return this.customerService.getStoreCategories();
+  @ApiOperation({
+    summary: 'Get paginated published product categories for website',
+  })
+  @ApiQuery({
+    name: 'pageNumber',
+    required: false,
+    type: Number,
+    example: 1,
+  })
+  @ApiQuery({
+    name: 'pageSize',
+    required: false,
+    type: Number,
+    example: 12,
+    description: 'Results per page (default 12, maximum 50)',
+  })
+  async getCategories(
+    @Query('pageNumber') pageNumber?: string,
+    @Query('pageSize') pageSize?: string,
+  ) {
+    return this.customerCategoryService.getStoreCategories({ pageNumber, pageSize });
   }
 
   @Get('category/:slug')
   @ApiOperation({ summary: 'Get a published product category by slug' })
   @ApiParam({ name: 'slug', required: true, type: String })
   async getCategoryBySlug(@Param('slug') slug: string) {
-    return this.customerService.getStoreCategoryBySlug(slug);
+    return this.customerCategoryService.getStoreCategoryBySlug(slug);
   }
 
   @Get('store-filters')
@@ -205,10 +225,15 @@ export class CustomerController {
 
   @Get('reviews')
   @ApiOperation({
-    summary: 'Get approved reviews for the storefront homepage',
+    summary: 'Get paginated approved reviews for the storefront',
   })
-  async getHomepageReviews() {
-    return this.customerService.getHomepageReviews();
+  @ApiQuery({ name: 'pageNumber', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'pageSize', required: false, type: Number, example: 3 })
+  async getHomepageReviews(
+    @Query('pageNumber') pageNumber?: string,
+    @Query('pageSize') pageSize?: string,
+  ) {
+    return this.customerService.getHomepageReviews({ pageNumber, pageSize });
   }
 
   @Post('add-cart-item')
