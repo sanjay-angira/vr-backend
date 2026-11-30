@@ -61,6 +61,7 @@ export class CustomerCategoryService {
                     description: category.description || '',
                     shortDescription: category.shortDescription || '',
                     image: pickOptimizedImageUrl(categoryImageSource(category), 400),
+                    categoryIcon: category.categoryIcon || null,
                     mobileImage: pickOptimizedImageUrl(
                         categoryMobileImageSource(category),
                         400,

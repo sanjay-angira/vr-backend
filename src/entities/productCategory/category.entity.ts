@@ -48,6 +48,10 @@ export class Category {
   @Column({ type: 'varchar', length: 2048, nullable: true })
   image!: string | null;
 
+  /** Category icon URL uploaded from the admin form. */
+  @Column({ type: 'varchar', length: 2048, nullable: true })
+  categoryIcon!: string | null;
+
   /** Mobile category image (uploaded as WebP). */
   @Column({ type: 'varchar', length: 2048, nullable: true })
   mobileImage!: string | null;

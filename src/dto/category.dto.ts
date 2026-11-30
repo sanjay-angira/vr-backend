@@ -148,6 +148,11 @@ export class CreateCategoryDto {
   @IsString()
   image?: string;
 
+  @ApiPropertyOptional({ description: 'Category icon image URL' })
+  @IsOptional()
+  @IsString()
+  categoryIcon?: string;
+
   @ApiPropertyOptional({ description: '3:2 featured category image URL' })
   @IsOptional()
   @IsString()
@@ -240,6 +245,11 @@ export class UpdateCategoryDto {
   @IsOptional()
   @IsString()
   image?: string | null;
+
+  @ApiPropertyOptional({ description: 'Category icon image URL' })
+  @IsOptional()
+  @IsString()
+  categoryIcon?: string | null;
 
   @ApiPropertyOptional({ description: '3:2 featured category image URL' })
   @IsOptional()

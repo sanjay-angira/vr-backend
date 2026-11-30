@@ -29,6 +29,9 @@ describe('migrateCategoryResponsiveFields', () => {
       expect.stringContaining('ADD COLUMN IF NOT EXISTS "mobileImage"'),
     );
     expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('ADD COLUMN IF NOT EXISTS "categoryIcon"'),
+    );
+    expect(query).toHaveBeenCalledWith(
       expect.stringContaining('ADD COLUMN IF NOT EXISTS "useAsHeroBanner"'),
     );
     expect(query).toHaveBeenCalledWith(

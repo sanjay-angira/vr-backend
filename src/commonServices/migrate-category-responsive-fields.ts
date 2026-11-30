@@ -22,6 +22,7 @@ export async function migrateCategoryResponsiveFields(
       ADD COLUMN IF NOT EXISTS "tabletImage" character varying(2048),
       ADD COLUMN IF NOT EXISTS "mobileImage" character varying(2048),
       ADD COLUMN IF NOT EXISTS "image3x2" character varying(2048),
+      ADD COLUMN IF NOT EXISTS "categoryIcon" character varying(2048),
       ADD COLUMN IF NOT EXISTS video character varying(2048),
       ADD COLUMN IF NOT EXISTS "useAsHeroBanner" boolean NOT NULL DEFAULT false
   `);

@@ -38,6 +38,7 @@ export class CategoriesService {
       description,
       isActive,
       image,
+      categoryIcon,
       image3x2,
       desktopImage,
       tabletImage,
@@ -71,6 +72,7 @@ export class CategoriesService {
         description,
         isActive: isActive ?? true,
         image: image ?? null,
+        categoryIcon: categoryIcon ?? null,
         image3x2: image3x2 ?? null,
         desktopImage: desktopImage ?? bannerImage ?? null,
         tabletImage: tabletImage ?? null,
@@ -163,6 +165,7 @@ export class CategoriesService {
       description,
       isActive,
       image,
+      categoryIcon,
       image3x2,
       desktopImage,
       tabletImage,
@@ -208,6 +211,7 @@ export class CategoriesService {
       if (useAsHeroBanner !== undefined)
         category.useAsHeroBanner = useAsHeroBanner;
       if (image !== undefined) category.image = image;
+      if (categoryIcon !== undefined) category.categoryIcon = categoryIcon;
       if (image3x2 !== undefined) category.image3x2 = image3x2;
       if (desktopImage !== undefined) {
         category.desktopImage = desktopImage;
