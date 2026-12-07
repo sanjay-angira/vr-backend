@@ -20,6 +20,7 @@ import { ProductsService } from './products.service';
 import {
   CreateProductDto,
   ProductQueryDto,
+  ReorderProductsDto,
   UpdateProductDto,
 } from 'src/dto/product.dto';
 import { AddProductService } from './addProduct.service';
@@ -98,6 +99,17 @@ export class ProductsController {
   })
   async create(@Body() createProductDto: CreateProductDto) {
     return await this.addProductService.create(createProductDto);
+  }
+
+  @Put('reorder/list')
+  @ApiOperation({ summary: 'Save the order for the current products page' })
+  @ApiBody({ type: ReorderProductsDto })
+  async reorder(@Body() dto: ReorderProductsDto) {
+    return this.productsService.reorder(
+      dto.productIds,
+      dto.pageNumber,
+      dto.pageSize,
+    );
   }
 
   @Put(':id')

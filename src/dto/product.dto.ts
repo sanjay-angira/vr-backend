@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
+  ArrayUnique,
   IsBoolean,
   IsEnum,
   IsNotEmpty,
@@ -14,6 +15,7 @@ import {
   ValidateNested,
   IsInt,
   Matches,
+  Max,
 } from 'class-validator';
 import { AtttributeViewOption } from 'src/entities/product/product-variant-attribute.entity';
 import { PaginationDto } from './common.dto';
@@ -22,6 +24,26 @@ export class ProductQueryDto extends PaginationDto {
   @IsOptional()
   @IsString()
   categoryId?: string;
+}
+
+export class ReorderProductsDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  productIds!: number[];
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pageNumber!: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize!: number;
 }
 
 export class ProductAttributeDto {

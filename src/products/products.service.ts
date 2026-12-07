@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from '../entities/productCategory/category.entity';
@@ -53,6 +53,9 @@ export class ProductsService {
           `product.${column}`,
           order.toUpperCase() as 'ASC' | 'DESC',
         );
+        if (column === 'position') {
+          queryBuilder.addOrderBy('product.id', 'ASC');
+        }
       }
 
       const [rows, count] = await queryBuilder.getManyAndCount();
@@ -60,6 +63,53 @@ export class ProductsService {
     } catch (error) {
       throw error;
     }
+  }
+
+  async reorder(productIds: number[], pageNumber: number, pageSize: number) {
+    if (
+      !Number.isSafeInteger(pageNumber) ||
+      pageNumber < 1 ||
+      !Number.isSafeInteger(pageSize) ||
+      pageSize < 1 ||
+      pageSize > 100
+    ) {
+      throw new BadRequestException('Invalid product page');
+    }
+
+    const products = await this.productsRepo
+      .createQueryBuilder('product')
+      .select('product.id', 'id')
+      .orderBy('product.position', 'ASC')
+      .addOrderBy('product.id', 'ASC')
+      .getRawMany<{ id: number | string }>();
+    const orderedProductIds = products.map(({ id }) => Number(id));
+    const offset = (pageNumber - 1) * pageSize;
+    const pageIds = orderedProductIds.slice(offset, offset + pageSize);
+    const requestedIds = new Set(productIds);
+
+    if (
+      productIds.length !== pageIds.length ||
+      requestedIds.size !== productIds.length ||
+      pageIds.some((id) => !requestedIds.has(id))
+    ) {
+      throw new BadRequestException(
+        'The order must include every product on the current page exactly once',
+      );
+    }
+
+    orderedProductIds.splice(offset, pageIds.length, ...productIds);
+
+    await this.productsRepo.manager.transaction(async (manager) => {
+      await manager.query(
+        `UPDATE public.product AS product
+         SET "position" = ordered.ordinality * 1000
+         FROM unnest($1::integer[]) WITH ORDINALITY AS ordered(id, ordinality)
+         WHERE product.id = ordered.id`,
+        [orderedProductIds],
+      );
+    });
+
+    return successResponse(null, 'Product order updated successfully');
   }
 
   async findOne(id: number) {

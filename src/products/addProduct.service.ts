@@ -142,8 +142,14 @@ export class AddProductService {
       }
 
       /* ================= CREATE PRODUCT ================= */
+      const lastPosition = await this.productRepo
+        .createQueryBuilder('product')
+        .select('MAX(product.position)', 'max')
+        .getRawOne<{ max: string | null }>();
+
       const product = this.productRepo.create({
         productName: createProductDto.productName,
+        position: Number(lastPosition?.max ?? 0) + 1000,
         productSlug:
           this.utilityService.createSlug(createProductDto.productName) ||
           'product',

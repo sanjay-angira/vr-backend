@@ -52,6 +52,9 @@ export class Product {
   @Column({ type: 'boolean', default: false, nullable: false })
   bestSeller!: boolean;
 
+  @Column({ type: 'integer', default: 0 })
+  position!: number;
+
   @ManyToOne(() => Category, { eager: true })
   category!: Category;
 
