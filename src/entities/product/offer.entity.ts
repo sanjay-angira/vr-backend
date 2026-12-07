@@ -5,12 +5,10 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToMany,
-  ManyToOne,
 } from 'typeorm';
 import { Category } from '../productCategory/category.entity';
 import { Product } from './product.entity';
 import { ProductVariant } from './product-variants.entity';
-import { CmsSection } from '../CMS/cmsSettings.entity';
 
 export enum DiscountType {
   PERCENTAGE = 'percentage',
@@ -73,12 +71,6 @@ export class Offer {
     (productVariant: ProductVariant) => productVariant.productVariantOffers,
   )
   productVariants!: ProductVariant[];
-
-  @ManyToOne(() => CmsSection, (section) => section.offers, {
-    onDelete: 'SET NULL',
-    nullable: true,
-  })
-  section!: CmsSection | null;
 
   @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt!: Date;

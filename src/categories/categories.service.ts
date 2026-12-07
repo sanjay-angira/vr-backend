@@ -19,7 +19,6 @@ import { Offer } from 'src/entities/product/offer.entity';
 
 /** FKs to `product` without ON DELETE CASCADE in the DB: [table, column]. */
 const PRODUCT_NO_CASCADE_REFERENCES: ReadonlyArray<[string, string]> = [
-  ['cms_section_products', 'productId'],
   ['product_frequently_bought_together_product', 'productId_2'],
   ['product_frequently_bought', 'related_product_id'],
 ];

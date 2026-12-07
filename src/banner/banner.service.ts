@@ -15,7 +15,6 @@ const DEPRECATED_BANNER_COLUMNS = [
   'title',
   'subtitle',
   'image',
-  'sectionId',
   'buttonText',
   'textColor',
   'backgroundColor',
@@ -113,13 +112,11 @@ export class BannerService implements OnModuleInit {
       title?: string;
       subtitle?: string;
       image?: string;
-      sectionId?: number;
     };
     const sanitized = { ...dto } as T & Record<string, unknown>;
     delete sanitized.title;
     delete sanitized.subtitle;
     delete sanitized.image;
-    delete sanitized.sectionId;
     delete sanitized.buttonText;
     delete sanitized.textColor;
     delete sanitized.backgroundColor;

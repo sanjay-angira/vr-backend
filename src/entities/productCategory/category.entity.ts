@@ -13,7 +13,6 @@ import {
 import { CategorySeo } from './category-seo.entity';
 import { Offer } from '../product/offer.entity';
 import { CategoryAttribute } from './category-attribute.entity';
-import { CmsSection } from '../CMS/cmsSettings.entity';
 
 @Entity('categories')
 export class Category {

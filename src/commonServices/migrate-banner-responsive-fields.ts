@@ -30,7 +30,7 @@ export async function migrateBannerResponsiveFields(
     WHERE "desktopImage" IS NULL OR "desktopImage" = ''
   `);
 
-  for (const column of ['title', 'subtitle', 'image', 'sectionId']) {
+  for (const column of ['title', 'subtitle', 'image']) {
     if (!columns.has(column)) continue;
     await dataSource.query(`
       ALTER TABLE public.banners

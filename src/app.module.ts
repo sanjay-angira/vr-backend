@@ -24,7 +24,6 @@ import { ContactUsLeadsModule } from './contact-us-leads/contact-us-leads.module
 import { NewsletterModule } from './newsletter/newsletter.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BannerModule } from './banner/banner.module';
-import { CmsSectionModule } from './cms-section/cms-section.module';
 import { UploadModule } from './upload/upload.module';
 import { CmsPageModule } from './cms-page/cms-page.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -35,8 +34,8 @@ import { migrateCmsImagesOntoParents } from './commonServices/migrate-cms-images
 import { migrateCategoryResponsiveFields } from './commonServices/migrate-category-responsive-fields';
 import { migrateCategoryPosition } from './commonServices/migrate-category-position';
 import { migrateProductPosition } from './commonServices/migrate-product-position';
+import { removeCmsSections } from './commonServices/remove-cms-sections';
 import { removeHeaderCms } from './commonServices/remove-header-cms';
-import { removeUnusedFooterCms } from './commonServices/remove-unused-footer-cms';
 import { migrateProductImagesToVariants } from './commonServices/migrate-product-images-to-variants';
 import { migrateCategorySeoFields } from './commonServices/migrate-category-seo-fields';
 import { migrateProductVariantPackageDimensions } from './commonServices/migrate-product-variant-package-dimensions';
@@ -99,8 +98,8 @@ import { AdminAuthGuard } from './commonServices/admin-auth.guard';
           await migrateCategoryResponsiveFields(prep);
           await migrateCategoryPosition(prep);
           await migrateProductPosition(prep);
+          await removeCmsSections(prep);
           await removeHeaderCms(prep);
-          await removeUnusedFooterCms(prep);
           await migrateCategorySeoFields(prep);
           await migrateProductVariantPackageDimensions(prep);
           await migrateRequiredVariantSkus(prep);
@@ -141,7 +140,6 @@ import { AdminAuthGuard } from './commonServices/admin-auth.guard';
     ContactUsLeadsModule,
     NewsletterModule,
     BannerModule,
-    CmsSectionModule,
     UploadModule,
     CmsPageModule,
     DashboardModule,

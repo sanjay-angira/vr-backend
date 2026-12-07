@@ -206,7 +206,6 @@ export class CustomerController {
   @ApiQuery({ name: 'featured', required: false, type: Boolean })
   @ApiQuery({ name: 'bestSeller', required: false, type: Boolean })
   @ApiQuery({ name: 'bestDeals', required: false, type: Boolean })
-  @ApiQuery({ name: 'sectionSlugs', required: false, type: String })
   async getStoreProducts(@Query() query: StoreProductsQueryDto) {
     return this.customerService.getStoreProducts(query);
   }

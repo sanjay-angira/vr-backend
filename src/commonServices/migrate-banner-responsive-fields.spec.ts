@@ -11,7 +11,6 @@ describe('migrateBannerResponsiveFields', () => {
         { column_name: 'subtitle' },
         { column_name: 'image' },
         { column_name: 'mobileImage' },
-        { column_name: 'sectionId' },
       ])
       .mockResolvedValue(undefined);
 
@@ -22,9 +21,6 @@ describe('migrateBannerResponsiveFields', () => {
     );
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining('COALESCE(NULLIF("desktopImage", \'\'), NULLIF("image"::text, \'\'))'),
-    );
-    expect(query).toHaveBeenCalledWith(
-      expect.stringContaining('DROP COLUMN IF EXISTS "sectionId" CASCADE'),
     );
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining('DROP COLUMN IF EXISTS "title" CASCADE'),

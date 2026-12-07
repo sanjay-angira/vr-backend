@@ -50,9 +50,4 @@ export class StoreProductsQueryDto extends PaginationDto {
   @IsString()
   @IsOptional()
   bestDeals?: string;
-
-  /** Comma-separated CMS product layout section slugs */
-  @IsString()
-  @IsOptional()
-  sectionSlugs?: string;
 }
