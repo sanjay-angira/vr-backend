@@ -83,13 +83,13 @@ export class CategoriesController {
     return await this.categoryService.findAll(pagination);
   }
 
-  @Get('reorder-list')
+  @Get('reorder/list')
   @ApiOperation({ summary: 'Get all categories in their manual order' })
   async findAllForReorder(@Query('search') search?: string) {
     return this.categoryService.findAllForReorder(search);
   }
 
-  @Put('reorder')
+  @Put('reorder/list')
   @ApiOperation({ summary: 'Save the manual category order' })
   @ApiBody({ type: ReorderCategoriesDto })
   async reorder(@Body() dto: ReorderCategoriesDto) {
