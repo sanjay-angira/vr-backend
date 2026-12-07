@@ -21,7 +21,11 @@ import {
 import { CategoriesService } from './categories.service';
 import { Category } from '../entities/productCategory/category.entity';
 import { PaginationDto, IdDto } from '../dto/common.dto';
-import { CreateCategoryDto, UpdateCategoryDto } from 'src/dto/category.dto';
+import {
+  CreateCategoryDto,
+  ReorderCategoriesDto,
+  UpdateCategoryDto,
+} from 'src/dto/category.dto';
 import { AdminApi } from '../commonServices/admin-api.decorator';
 
 @ApiTags('Categories')
@@ -77,6 +81,19 @@ export class CategoriesController {
   @ApiQuery({ name: 'order', required: false, type: String })
   async findAll(@Query() pagination: PaginationDto) {
     return await this.categoryService.findAll(pagination);
+  }
+
+  @Get('reorder-list')
+  @ApiOperation({ summary: 'Get all categories in their manual order' })
+  async findAllForReorder(@Query('search') search?: string) {
+    return this.categoryService.findAllForReorder(search);
+  }
+
+  @Put('reorder')
+  @ApiOperation({ summary: 'Save the manual category order' })
+  @ApiBody({ type: ReorderCategoriesDto })
+  async reorder(@Body() dto: ReorderCategoriesDto) {
+    return this.categoryService.reorder(dto.categoryIds);
   }
 
   @Get(':id')

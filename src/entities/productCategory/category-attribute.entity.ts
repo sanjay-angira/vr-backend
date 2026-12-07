@@ -13,11 +13,6 @@ export class CategoryAttribute {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @ManyToOne(() => Category, (category) => category.categoryAttributes, {
-    onDelete: 'CASCADE',
-  })
-  category!: Category;
-
   @ManyToOne(() => Attribute, (attribute) => attribute.categoryAttributes, {
     onDelete: 'CASCADE',
   })

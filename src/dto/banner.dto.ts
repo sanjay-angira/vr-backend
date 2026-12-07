@@ -1,5 +1,15 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  ArrayNotEmpty,
+  ArrayUnique,
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
 export class CreateBannerDto {
   @IsString()
@@ -27,3 +37,12 @@ export class CreateBannerDto {
 }
 
 export class UpdateBannerDto extends PartialType(CreateBannerDto) {}
+
+export class ReorderBannersDto {
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayUnique()
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  bannerIds!: number[];
+}

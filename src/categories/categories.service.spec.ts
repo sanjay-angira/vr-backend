@@ -7,9 +7,20 @@ import { CreateCategoryDto, UpdateCategoryDto } from '../dto/category.dto';
 import { CategoriesService } from './categories.service';
 
 describe('CategoriesService category slugs', () => {
+  const entityManager = { update: jest.fn() };
+  const reorderQuery = {
+    leftJoinAndSelect: jest.fn().mockReturnThis(),
+    orderBy: jest.fn().mockReturnThis(),
+    addOrderBy: jest.fn().mockReturnThis(),
+    andWhere: jest.fn().mockReturnThis(),
+    getMany: jest.fn().mockResolvedValue([]),
+  };
   const categoryRepo = {
     create: jest.fn(),
     findOne: jest.fn(),
+    find: jest.fn(),
+    createQueryBuilder: jest.fn(() => reorderQuery),
+    manager: { transaction: jest.fn() },
     save: jest.fn(),
   };
   const categorySeoRepo = { create: jest.fn() };
@@ -24,6 +35,9 @@ describe('CategoriesService category slugs', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    categoryRepo.manager.transaction.mockImplementation(
+      async (callback) => callback(entityManager),
+    );
     service = new CategoriesService(
       categoryRepo as unknown as Repository<Category>,
       categorySeoRepo as unknown as Repository<CategorySeo>,
@@ -40,6 +54,7 @@ describe('CategoriesService category slugs', () => {
     } as Category;
     categoryRepo.create.mockImplementation((values) => values);
     categoryRepo.findOne
+      .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ id: 3 } as Category)
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(savedCategory);
@@ -50,8 +65,37 @@ describe('CategoriesService category slugs', () => {
     } as CreateCategoryDto);
 
     expect(categoryRepo.create).toHaveBeenCalledWith(
-      expect.objectContaining({ categorySlug: 'new-category-2' }),
+      expect.objectContaining({
+        categorySlug: 'new-category-2',
+        position: 1,
+      }),
     );
+  });
+
+  it('saves a complete category order transactionally', async () => {
+    categoryRepo.find.mockResolvedValue([{ id: 1 }, { id: 2 }]);
+
+    await service.reorder([2, 1]);
+
+    expect(categoryRepo.manager.transaction).toHaveBeenCalledTimes(1);
+    expect(reorderQuery.orderBy).toHaveBeenCalledWith(
+      'category.position',
+      'ASC',
+    );
+    expect(entityManager.update.mock.calls).toEqual([
+      [Category, 2, { position: 1 }],
+      [Category, 1, { position: 2 }],
+    ]);
+  });
+
+  it('rejects category orders that omit existing categories', async () => {
+    categoryRepo.find.mockResolvedValue([{ id: 1 }, { id: 2 }]);
+
+    await expect(service.reorder([1])).rejects.toThrow(
+      'The order must include every category exactly once',
+    );
+
+    expect(categoryRepo.manager.transaction).not.toHaveBeenCalled();
   });
 
   it('regenerates the slug when a category name changes', async () => {

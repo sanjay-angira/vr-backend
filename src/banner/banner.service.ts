@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateBannerDto } from '../dto/banner.dto';
@@ -139,8 +144,32 @@ export class BannerService implements OnModuleInit {
   }
 
   async findAll() {
-    const [rows, count] = await this.bannerRepo.findAndCount();
+    const [rows, count] = await this.bannerRepo.findAndCount({
+      order: { position: 'ASC', id: 'ASC' },
+    });
     return successResponse({ rows, count }, 'Banners retrieved successfully');
+  }
+
+  async reorder(bannerIds: number[]) {
+    const banners = await this.bannerRepo.find({ select: { id: true } });
+    const existingIds = new Set(banners.map((banner) => banner.id));
+    if (
+      bannerIds.length !== existingIds.size ||
+      new Set(bannerIds).size !== bannerIds.length ||
+      bannerIds.some((id) => !existingIds.has(id))
+    ) {
+      throw new BadRequestException(
+        'The order must include every banner exactly once',
+      );
+    }
+
+    await this.bannerRepo.manager.transaction(async (manager) => {
+      for (const [index, id] of bannerIds.entries()) {
+        await manager.update(Banner, id, { position: index + 1 });
+      }
+    });
+
+    return this.findAll();
   }
 
   async findOne(id: number) {

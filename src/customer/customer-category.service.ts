@@ -39,7 +39,7 @@ export class CustomerCategoryService {
             .createQueryBuilder('category')
             .leftJoinAndSelect('category.parent', 'parent')
             .where('category.isActive = :isActive', { isActive: true })
-            .orderBy('category.categoryName', 'ASC')
+            .orderBy('category.position', 'ASC')
             .addOrderBy('category.id', 'ASC')
             .skip((pageNumber - 1) * pageSize)
             .take(pageSize)
@@ -66,7 +66,6 @@ export class CustomerCategoryService {
                         categoryMobileImageSource(category),
                         400,
                     ),
-                    bannerImage: category.bannerImage || null,
                     productCount,
                     parentId: category.parent?.id ?? null,
                 };

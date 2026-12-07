@@ -6,6 +6,10 @@ import {
   IsString,
   IsArray,
   IsBoolean,
+  IsInt,
+  Min,
+  ArrayNotEmpty,
+  ArrayUnique,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -307,4 +311,14 @@ export class UpdateCategoryDto {
   @ValidateNested()
   @Type(() => CategorySeoDto)
   seo?: CategorySeoDto;
+}
+
+export class ReorderCategoriesDto {
+  @ApiProperty({ type: [Number], example: [3, 1, 2] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayUnique()
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  categoryIds!: number[];
 }

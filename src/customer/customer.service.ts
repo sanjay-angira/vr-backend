@@ -706,7 +706,6 @@ export class CustomerService {
           mobileImage:
             pickOptimizedImageUrl(categoryMobileImageSource(category), 400) ||
             null,
-          bannerImage: category.bannerImage || null,
           parentId: category.parent?.id ?? null,
         })),
         priceRange: { min: minPrice, max: maxPrice },

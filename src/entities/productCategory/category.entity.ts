@@ -32,42 +32,35 @@ export class Category {
   @Column({ type: 'varchar', nullable: true })
   description!: string;
 
+  // Category banner image for desktop 3:1 (uploaded as WebP).
   @Column({ type: 'varchar', length: 2048, nullable: true })
   desktopImage!: string | null;
 
+  // Category banner image for tablet 2:1 (uploaded as WebP).
   @Column({ type: 'varchar', length: 2048, nullable: true })
   tabletImage!: string | null;
 
+  // Category banner image for mobile 1:1 (uploaded as WebP).
+  @Column({ type: 'varchar', length: 2048, nullable: true })
+  mobileImage!: string | null;
+
+  // Category image 3:2
   @Column({ type: 'varchar', length: 2048, nullable: true })
   image3x2!: string | null;
 
   @Column({ type: 'varchar', length: 2048, nullable: true })
   video!: string | null;
 
-  /** Category image URL (uploaded as WebP). */
+  // Category image URL (uploaded as WebP).
   @Column({ type: 'varchar', length: 2048, nullable: true })
   image!: string | null;
 
-  /** Category icon URL uploaded from the admin form. */
+  // Category icon URL uploaded from the admin form.
   @Column({ type: 'varchar', length: 2048, nullable: true })
   categoryIcon!: string | null;
 
-  /** Mobile category image (uploaded as WebP). */
-  @Column({ type: 'varchar', length: 2048, nullable: true })
-  mobileImage!: string | null;
-
-  /** Wide image displayed at the top of the category shop page. */
-  @Column({ type: 'varchar', length: 2048, nullable: true })
-  bannerImage!: string | null;
-
-  @Column({ type: 'boolean', default: true })
-  isActive!: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  showOnHomePage!: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  useAsHeroBanner!: boolean;
+  @Column({ type: 'integer', default: 0 })
+  position!: number;
 
   @OneToOne(() => CategorySeo, (seo) => seo.category, {
     cascade: true,
@@ -81,18 +74,19 @@ export class Category {
   @OneToMany(() => Category, (cat: Category) => cat.parent)
   children!: Category[];
 
-  @OneToMany(() => CategoryAttribute, (ca) => ca.category)
-  categoryAttributes!: CategoryAttribute[];
+  @Column({ type: 'boolean', default: true })
+  isActive!: boolean;
+
+  @Column({ type: 'boolean', default: false })
+  showOnHomePage!: boolean;
+
+  @Column({ type: 'boolean', default: false })
+  useAsHeroBanner!: boolean;
 
   @ManyToMany(() => Offer, (offer) => offer.categories)
   @JoinTable()
   categoryOffers!: Offer[];
 
-  @ManyToOne(() => CmsSection, (section) => section.categories, {
-    onDelete: 'SET NULL',
-    nullable: true,
-  })
-  section!: CmsSection | null;
 
   @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt!: Date;

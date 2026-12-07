@@ -10,8 +10,11 @@ import {
 } from '@nestjs/common';
 
 import { BannerService } from './banner.service';
-import { CreateBannerDto } from '../dto/banner.dto';
-import { UpdateBannerDto } from '../dto/banner.dto';
+import {
+  CreateBannerDto,
+  ReorderBannersDto,
+  UpdateBannerDto,
+} from '../dto/banner.dto';
 import { ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { AdminApi } from '../commonServices/admin-api.decorator';
 
@@ -73,6 +76,13 @@ export class BannerController {
     } catch (error) {
       throw error;
     }
+  }
+
+  @Put('reorder')
+  @ApiOperation({ summary: 'Reorder banners' })
+  @ApiBody({ type: ReorderBannersDto })
+  reorder(@Body() dto: ReorderBannersDto) {
+    return this.bannerService.reorder(dto.bannerIds);
   }
 
   @Put(':id')

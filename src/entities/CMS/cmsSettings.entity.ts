@@ -63,9 +63,6 @@ export class CmsSection {
   })
   products!: Product[];
 
-  @OneToMany(() => Category, (category) => category.section, { eager: true })
-  categories!: Category[];
-
   @OneToMany(() => BlogPost, (blog) => blog.section, { eager: true })
   blogs!: BlogPost[];
 

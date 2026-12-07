@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
 import { Category } from '../entities/productCategory/category.entity';
@@ -7,7 +11,10 @@ import { Product } from '../entities/product/product.entity';
 import { UtilityService } from 'src/commonServices/utility.service';
 import { successResponse } from 'src/commonServices/response.service';
 import { IdDto, PaginationDto } from 'src/dto/common.dto';
-import { CreateCategoryDto, UpdateCategoryDto } from 'src/dto/category.dto';
+import {
+  CreateCategoryDto,
+  UpdateCategoryDto,
+} from 'src/dto/category.dto';
 import { Offer } from 'src/entities/product/offer.entity';
 
 /** FKs to `product` without ON DELETE CASCADE in the DB: [table, column]. */
@@ -45,7 +52,6 @@ export class CategoriesService {
       mobileImage,
       video,
       seo,
-      bannerImage,
       showOnHomePage,
       useAsHeroBanner,
     } = createCategoryDto;
@@ -65,20 +71,25 @@ export class CategoriesService {
         if (!parent) throw new NotFoundException('Parent category not found');
       }
 
+      const lastCategory = await this.categoryRepo.findOne({
+        select: { id: true, position: true },
+        order: { position: 'DESC', id: 'DESC' },
+      });
+
       const category = this.categoryRepo.create({
         categoryName,
         categorySlug: await this.generateUniqueCategorySlug(categoryName),
+        position: (lastCategory?.position ?? 0) + 1,
         shortDescription,
         description,
         isActive: isActive ?? true,
         image: image ?? null,
         categoryIcon: categoryIcon ?? null,
         image3x2: image3x2 ?? null,
-        desktopImage: desktopImage ?? bannerImage ?? null,
+        desktopImage: desktopImage ?? null,
         tabletImage: tabletImage ?? null,
         mobileImage: mobileImage ?? null,
         video: video ?? null,
-        bannerImage: desktopImage ?? bannerImage ?? null,
         showOnHomePage,
         useAsHeroBanner: useAsHeroBanner ?? false,
         parent,
@@ -141,6 +152,48 @@ export class CategoriesService {
     } catch (error) {
       throw error;
     }
+  }
+
+  async findAllForReorder(search?: string) {
+    const query = this.categoryRepo
+      .createQueryBuilder('category')
+      .leftJoinAndSelect('category.parent', 'parent')
+      .orderBy('category.position', 'ASC')
+      .addOrderBy('category.id', 'ASC');
+
+    if (search && this.utilityService.validateSearch(search)) {
+      query.andWhere(
+        '(category.categoryName ILIKE :search OR category.categorySlug ILIKE :search)',
+        { search: `%${search}%` },
+      );
+    }
+
+    const rows = await query.getMany();
+    return successResponse({ rows, count: rows.length }, 'Categories fetched');
+  }
+
+  async reorder(categoryIds: number[]) {
+    const categories = await this.categoryRepo.find({
+      select: { id: true },
+    });
+    const existingIds = new Set(categories.map((category) => category.id));
+    if (
+      categoryIds.length !== existingIds.size ||
+      new Set(categoryIds).size !== categoryIds.length ||
+      categoryIds.some((id) => !existingIds.has(id))
+    ) {
+      throw new BadRequestException(
+        'The order must include every category exactly once',
+      );
+    }
+
+    await this.categoryRepo.manager.transaction(async (manager) => {
+      for (const [index, id] of categoryIds.entries()) {
+        await manager.update(Category, id, { position: index + 1 });
+      }
+    });
+
+    return this.findAllForReorder();
   }
 
   async findOne(id: number) {
@@ -215,10 +268,8 @@ export class CategoriesService {
       if (image3x2 !== undefined) category.image3x2 = image3x2;
       if (desktopImage !== undefined) {
         category.desktopImage = desktopImage;
-        category.bannerImage = desktopImage;
       } else if (bannerImage !== undefined) {
         category.desktopImage = bannerImage;
-        category.bannerImage = bannerImage;
       }
       if (tabletImage !== undefined) category.tabletImage = tabletImage;
       if (mobileImage !== undefined) category.mobileImage = mobileImage;
