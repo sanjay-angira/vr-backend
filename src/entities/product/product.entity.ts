@@ -39,6 +39,12 @@ export class Product {
   @Column({ type: 'varchar', nullable: true })
   description!: string | null;
 
+  @Column({ type: 'varchar', length: 2048, nullable: true })
+  certificate!: string | null;
+
+  @Column({ type: 'varchar', length: 2048, nullable: true })
+  productVideo!: string | null;
+
   @Column({ type: 'boolean', default: true, nullable: false })
   isActive!: boolean;
 

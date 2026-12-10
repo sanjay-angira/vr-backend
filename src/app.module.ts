@@ -47,6 +47,8 @@ import { migrateOfferResponsiveImages } from './commonServices/migrate-offer-res
 import { migrateCouponTimeBased } from './commonServices/migrate-coupon-time-based';
 import { migrateNewsletterSubscribers } from './commonServices/migrate-newsletter-subscribers';
 import { migrateBannerResponsiveFields } from './commonServices/migrate-banner-responsive-fields';
+import { migrateProductVariantTags } from './commonServices/migrate-product-variant-tags';
+import { migrateProductMedia } from './commonServices/migrate-product-media';
 import { CommonModule } from './commonServices/common.module';
 import { AdminAuthGuard } from './commonServices/admin-auth.guard';
 
@@ -102,6 +104,8 @@ import { AdminAuthGuard } from './commonServices/admin-auth.guard';
           await removeHeaderCms(prep);
           await migrateCategorySeoFields(prep);
           await migrateProductVariantPackageDimensions(prep);
+          await migrateProductVariantTags(prep);
+          await migrateProductMedia(prep);
           await migrateRequiredVariantSkus(prep);
           await migrateProductStatusColumns(prep);
           await migrateBrandRemoval(prep);

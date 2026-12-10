@@ -51,6 +51,9 @@ export class ProductVariant {
   @Column({ type: 'varchar', nullable: true })
   description!: string | null;
 
+  @Column({ type: 'text', nullable: true })
+  productVariantTags!: string | null;
+
   @OneToMany(() => VariantAttribute, (va) => va.variant, { cascade: true })
   variantAttributes!: VariantAttribute[];
 

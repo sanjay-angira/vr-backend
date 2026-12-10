@@ -9,6 +9,7 @@ import { Product } from 'src/entities/product/product.entity';
 import { ProductVariant } from 'src/entities/product/product-variants.entity';
 import { VariantImage } from 'src/entities/product/variant-image.entity';
 import { Attribute } from 'src/entities/product/attribute.entity';
+import { Offer } from 'src/entities/product/offer.entity';
 import {
   AtttributeViewOption,
   VariantAttribute,
@@ -28,6 +29,8 @@ export class AddProductVariantService {
     private readonly variantAttributeRepo: Repository<VariantAttribute>,
     @InjectRepository(Attribute)
     private readonly attributeRepo: Repository<Attribute>,
+    @InjectRepository(Offer)
+    private readonly offerRepo: Repository<Offer>,
     private readonly utilityService: UtilityService,
   ) {}
 
@@ -43,6 +46,14 @@ export class AddProductVariantService {
         throw new BadRequestException('Variant SKU is required');
       }
 
+      const offerIds = [...new Set(v.productVariantOffers ?? [])];
+      const offers = offerIds.length
+        ? await this.offerRepo.find({ where: { id: In(offerIds) } })
+        : [];
+      if (offers.length !== offerIds.length) {
+        throw new NotFoundException('One or more variant offers not found');
+      }
+
       const newVariant = this.variantRepo.create({
         name: variantName,
         price: v.price,
@@ -54,7 +65,9 @@ export class AddProductVariantService {
         sku,
         slug: await this.generateUniqueVariantSlug(variantName),
         description: v.description ?? null,
+        productVariantTags: v.productVariantTags?.trim() || null,
         product: { id: product.id },
+        productVariantOffers: offers,
       });
 
       const savedVariant = await this.variantRepo.save(newVariant);

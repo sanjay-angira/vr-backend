@@ -154,6 +154,10 @@ export class CreateVariantDto {
   description?: string;
 
   @IsOptional()
+  @IsString()
+  productVariantTags?: string | null;
+
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ImageInputDto)
@@ -266,6 +270,14 @@ export class CreateProductDto {
   @IsOptional()
   description?: string;
 
+  @IsOptional()
+  @IsString()
+  certificate?: string | null;
+
+  @IsOptional()
+  @IsString()
+  productVideo?: string | null;
+
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
@@ -376,6 +388,10 @@ export class UpdateVariantDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsString()
+  productVariantTags?: string | null;
 
   @IsOptional()
   @IsArray()
@@ -490,6 +506,14 @@ export class UpdateProductDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsString()
+  certificate?: string | null;
+
+  @IsOptional()
+  @IsString()
+  productVideo?: string | null;
 
   @IsOptional()
   @IsBoolean()

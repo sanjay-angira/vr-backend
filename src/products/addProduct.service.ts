@@ -155,6 +155,8 @@ export class AddProductService {
           'product',
         shortDescription: createProductDto.shortDescription ?? null,
         description: createProductDto.description ?? null,
+        certificate: createProductDto.certificate?.trim() || null,
+        productVideo: createProductDto.productVideo?.trim() || null,
         isActive: createProductDto.isActive ?? true,
         isFeatured: createProductDto.isFeatured ?? false,
         newArrival: createProductDto.newArrival ?? false,

@@ -89,6 +89,12 @@ export class UpdateProductService {
       product.shortDescription =
         updateProductDto.shortDescription ?? product.shortDescription;
       product.description = updateProductDto.description ?? product.description;
+      if (updateProductDto.certificate !== undefined) {
+        product.certificate = updateProductDto.certificate?.trim() || null;
+      }
+      if (updateProductDto.productVideo !== undefined) {
+        product.productVideo = updateProductDto.productVideo?.trim() || null;
+      }
       product.isActive = updateProductDto.isActive ?? product.isActive;
       product.isFeatured =
         updateProductDto.isFeatured ?? product.isFeatured;

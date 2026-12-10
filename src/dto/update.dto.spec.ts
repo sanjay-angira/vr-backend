@@ -64,6 +64,43 @@ describe('update DTO numeric values', () => {
     });
   });
 
+  it('preserves a free-text tag on product variants', async () => {
+    const result = await pipe.transform(
+      {
+        variants: [
+          {
+            id: '10',
+            name: 'Single pack',
+            sku: 'SKU-100',
+            price: '199',
+            stock: '12',
+            packageHeightCm: '10',
+            packageWidthCm: '15',
+            packageLengthCm: '20',
+            packageWeightGrams: '500',
+            productVariantTags: 'limited-edition',
+          },
+        ],
+      },
+      { type: 'body', metatype: UpdateProductDto },
+    );
+
+    expect(result.variants[0].productVariantTags).toBe('limited-edition');
+  });
+
+  it('preserves product certificate and video URLs', async () => {
+    const result = await pipe.transform(
+      {
+        certificate: 'https://cdn.example.com/certificate.png',
+        productVideo: 'https://cdn.example.com/product.mp4',
+      },
+      { type: 'body', metatype: UpdateProductDto },
+    );
+
+    expect(result.certificate).toBe('https://cdn.example.com/certificate.png');
+    expect(result.productVideo).toBe('https://cdn.example.com/product.mp4');
+  });
+
   it('requires positive package dimensions and weight for product variants', async () => {
     await expect(
       pipe.transform(

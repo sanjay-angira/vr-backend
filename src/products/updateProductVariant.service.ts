@@ -9,6 +9,7 @@ import { Product } from 'src/entities/product/product.entity';
 import { ProductVariant } from 'src/entities/product/product-variants.entity';
 import { VariantImage } from 'src/entities/product/variant-image.entity';
 import { Attribute } from 'src/entities/product/attribute.entity';
+import { Offer } from 'src/entities/product/offer.entity';
 import {
   AtttributeViewOption,
   VariantAttribute,
@@ -79,6 +80,8 @@ export class UpdateProductVariantService {
     private readonly variantAttributeRepo: Repository<VariantAttribute>,
     @InjectRepository(Attribute)
     private readonly attributeRepo: Repository<Attribute>,
+    @InjectRepository(Offer)
+    private readonly offerRepo: Repository<Offer>,
     private readonly utilityService: UtilityService,
   ) {}
 
@@ -136,6 +139,10 @@ export class UpdateProductVariantService {
         if (v.description !== undefined) {
           existingVariant.description = v.description ?? null;
         }
+        if (v.productVariantTags !== undefined) {
+          existingVariant.productVariantTags =
+            v.productVariantTags?.trim() || null;
+        }
 
         savedVariant = await this.variantRepo.save(existingVariant);
       } else {
@@ -160,10 +167,33 @@ export class UpdateProductVariantService {
           sku,
           slug: await this.generateUniqueVariantSlug(variantName),
           description: v.description ?? null,
+          productVariantTags: v.productVariantTags?.trim() || null,
           product: { id: product.id },
         });
 
         savedVariant = await this.variantRepo.save(newVariant);
+      }
+
+      if (v.productVariantOffers !== undefined) {
+        const offerIds = [...new Set(v.productVariantOffers)];
+        const offers = offerIds.length
+          ? await this.offerRepo.find({ where: { id: In(offerIds) } })
+          : [];
+        if (offers.length !== offerIds.length) {
+          throw new NotFoundException('One or more variant offers not found');
+        }
+
+        const existingVariant = await this.variantRepo.findOne({
+          where: { id: savedVariant.id },
+          relations: { productVariantOffers: true },
+        });
+        const previousOffers = existingVariant?.productVariantOffers ?? [];
+
+        await this.variantRepo
+          .createQueryBuilder()
+          .relation(ProductVariant, 'productVariantOffers')
+          .of(savedVariant)
+          .addAndRemove(offers, previousOffers);
       }
 
       if (v.images !== undefined) {
