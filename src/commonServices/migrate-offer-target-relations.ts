@@ -17,6 +17,8 @@ type RelationRow = {
   table_name: string;
   column_name: string;
   referenced_table: string;
+  column_count: number | string;
+  foreign_key_count: number | string;
 };
 
 type TargetPrices = Map<number, number[]>;
@@ -93,32 +95,63 @@ async function findLegacyRelation(
   manager: EntityManager,
   targetTable: OfferTargetTable,
 ): Promise<LegacyRelation | null> {
-  const rows: RelationRow[] = await manager.query(`
+  const rows: RelationRow[] = await manager.query(
+    `
     SELECT
-      kcu.table_name,
-      kcu.column_name,
-      ccu.table_name AS referenced_table
-    FROM information_schema.table_constraints AS tc
-    INNER JOIN information_schema.key_column_usage AS kcu
-      ON tc.constraint_name = kcu.constraint_name
-      AND tc.constraint_schema = kcu.constraint_schema
-    INNER JOIN information_schema.constraint_column_usage AS ccu
-      ON ccu.constraint_name = tc.constraint_name
-      AND ccu.constraint_schema = tc.constraint_schema
-    WHERE tc.constraint_type = 'FOREIGN KEY'
-      AND tc.table_schema = 'public'
-      AND ccu.table_schema = 'public'
-      AND ccu.table_name IN ('${targetTable}', 'offers')
-  `);
+      source_table.relname AS table_name,
+      source_column.attname AS column_name,
+      referenced_table.relname AS referenced_table,
+      (
+        SELECT COUNT(*)
+        FROM pg_attribute AS source_columns
+        WHERE source_columns.attrelid = source_table.oid
+          AND source_columns.attnum > 0
+          AND NOT source_columns.attisdropped
+      ) AS column_count,
+      (
+        SELECT COUNT(*)
+        FROM pg_constraint AS source_foreign_keys
+        WHERE source_foreign_keys.conrelid = source_table.oid
+          AND source_foreign_keys.contype = 'f'
+      ) AS foreign_key_count
+    FROM pg_constraint AS foreign_key
+    INNER JOIN pg_class AS source_table
+      ON source_table.oid = foreign_key.conrelid
+    INNER JOIN pg_namespace AS source_schema
+      ON source_schema.oid = source_table.relnamespace
+    INNER JOIN pg_class AS referenced_table
+      ON referenced_table.oid = foreign_key.confrelid
+    INNER JOIN pg_namespace AS referenced_schema
+      ON referenced_schema.oid = referenced_table.relnamespace
+    INNER JOIN pg_attribute AS source_column
+      ON source_column.attrelid = foreign_key.conrelid
+      AND source_column.attnum = foreign_key.conkey[1]
+    WHERE foreign_key.contype = 'f'
+      AND source_schema.nspname = 'public'
+      AND referenced_schema.nspname = 'public'
+      AND referenced_table.relname = ANY($1::text[])
+      AND array_length(foreign_key.conkey, 1) = 1
+      AND array_length(foreign_key.confkey, 1) = 1
+    `,
+    [[targetTable, 'offers']],
+  );
 
   const relations = new Map<
     string,
-    { targetColumn?: string; offerColumn?: string }
+    {
+      targetColumn?: string;
+      offerColumn?: string;
+      columnCount: number;
+      foreignKeyCount: number;
+    }
   >();
 
   for (const row of rows) {
     if (row.table_name === targetTable || row.table_name === 'offers') continue;
-    const relation = relations.get(row.table_name) ?? {};
+    const relation = relations.get(row.table_name) ?? {
+      columnCount: Number(row.column_count),
+      foreignKeyCount: Number(row.foreign_key_count),
+    };
     if (row.referenced_table === targetTable) {
       relation.targetColumn = row.column_name;
     } else if (row.referenced_table === 'offers') {
@@ -128,7 +161,12 @@ async function findLegacyRelation(
   }
 
   for (const [tableName, relation] of relations) {
-    if (relation.targetColumn && relation.offerColumn) {
+    if (
+      relation.targetColumn &&
+      relation.offerColumn &&
+      relation.columnCount === 2 &&
+      relation.foreignKeyCount === 2
+    ) {
       return {
         tableName,
         targetColumn: relation.targetColumn,

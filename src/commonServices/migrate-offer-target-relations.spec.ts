@@ -42,21 +42,52 @@ describe('migrateOfferTargetRelations', () => {
             { table_name: 'product_variants' },
           ];
         }
-        if (sql.includes('FROM information_schema.table_constraints')) {
-          return sql.includes("ccu.table_name IN ('categories', 'offers')")
-            ? [
-                {
-                  table_name: 'category_offers',
-                  column_name: 'categoryId',
-                  referenced_table: 'categories',
-                },
-                {
-                  table_name: 'category_offers',
-                  column_name: 'offerId',
-                  referenced_table: 'offers',
-                },
-              ]
-            : [];
+        if (sql.includes('FROM pg_constraint AS foreign_key')) {
+          const targetTable = (parameters?.[0] as string[])[0];
+          if (targetTable === 'categories') {
+            return [
+              {
+                table_name: 'category_offers',
+                column_name: 'categoryId',
+                referenced_table: 'categories',
+                column_count: 2,
+                foreign_key_count: 2,
+              },
+              {
+                table_name: 'category_offers',
+                column_name: 'offerId',
+                referenced_table: 'offers',
+                column_count: 2,
+                foreign_key_count: 2,
+              },
+            ];
+          }
+          if (targetTable === 'product') {
+            return [
+              {
+                table_name: 'product',
+                column_name: 'offerId',
+                referenced_table: 'offers',
+                column_count: 23,
+                foreign_key_count: 13,
+              },
+              {
+                table_name: 'product_offers_offer',
+                column_name: 'productId',
+                referenced_table: 'product',
+                column_count: 2,
+                foreign_key_count: 2,
+              },
+              {
+                table_name: 'product_offers_offer',
+                column_name: 'offerId',
+                referenced_table: 'offers',
+                column_count: 2,
+                foreign_key_count: 2,
+              },
+            ];
+          }
+          return [];
         }
         if (sql.includes('WITH RECURSIVE category_tree')) {
           return [{ targetId: 1, price: 100 }];
@@ -66,6 +97,12 @@ describe('migrateOfferTargetRelations', () => {
             { targetId: 1, offerId: 8 },
             { targetId: 1, offerId: 2 },
           ];
+        }
+        if (sql.includes('SELECT "productId" AS "targetId"')) {
+          return [{ targetId: 1, price: 100 }];
+        }
+        if (sql.includes('FROM public."product_offers_offer"')) {
+          return [{ targetId: 1, offerId: 8 }];
         }
         if (sql.includes('SELECT id, "discountType"')) {
           return [
@@ -115,5 +152,17 @@ describe('migrateOfferTargetRelations', () => {
         parameters: [1, 2],
       }),
     );
+    expect(executed).toContainEqual(
+      expect.objectContaining({
+        sql: expect.stringContaining(
+          'DROP TABLE public."product_offers_offer"',
+        ),
+      }),
+    );
+    expect(
+      executed.some((query) =>
+        query.sql.includes('DROP TABLE public."product"'),
+      ),
+    ).toBe(false);
   });
 });
