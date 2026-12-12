@@ -60,6 +60,7 @@ type StoreProductCard = {
   productId: number;
   variantId: number;
   productSlug: string | null;
+  variantSlug: string | null;
   productName: string;
   baseProductName: string | null;
   variantName: string | null;
@@ -1092,6 +1093,7 @@ export class CustomerService {
       productId: product.id,
       variantId: variant.id,
       productSlug: product.productSlug || null,
+      variantSlug: variant.slug || null,
       productName: fullProductName,
       baseProductName: product.productName || null,
       variantName: variant.name || null,
@@ -1181,7 +1183,13 @@ export class CustomerService {
         return errorResponse('Product not found', 404);
       }
 
-      const [variants, productAttributes, faqs, reviews] = await Promise.all([
+      const [
+        variants,
+        productAttributes,
+        faqs,
+        reviews,
+        frequentlyBoughtRows,
+      ] = await Promise.all([
         this.variationRepository.find({
           where: { product: { id: product.id } },
           relations: {
@@ -1204,6 +1212,18 @@ export class CustomerService {
           relations: { user: true },
           order: { createdAt: 'DESC' },
         }),
+        this.productRepository
+          .createQueryBuilder('product')
+          .innerJoin(
+            'product.frequentlyBoughtTogether',
+            'frequentlyBoughtTogether',
+          )
+          .select('frequentlyBoughtTogether.id', 'id')
+          .where('product.id = :productId', { productId: product.id })
+          .andWhere('frequentlyBoughtTogether.isActive = :isActive', {
+            isActive: true,
+          })
+          .getRawMany<{ id: string | number }>(),
       ]);
 
       product.variants = variants;
@@ -1223,6 +1243,52 @@ export class CustomerService {
           createdAt: review.createdAt,
         };
       }) as unknown as Review[];
+
+      const frequentlyBoughtIds = [
+        ...new Set(
+          frequentlyBoughtRows
+            .map((row) => Number(row.id))
+            .filter(
+              (id) =>
+                Number.isInteger(id) && id > 0 && id !== product.id,
+            ),
+        ),
+      ];
+      const frequentlyBoughtProducts = frequentlyBoughtIds.length
+        ? await this.productRepository.find({
+            where: { id: In(frequentlyBoughtIds), isActive: true },
+            relations: {
+              variants: { images: true, productVariantOffer: true },
+              category: { categoryOffer: true },
+              productOffer: true,
+            },
+            relationLoadStrategy: 'query',
+            loadEagerRelations: false,
+          })
+        : [];
+      const frequentlyBoughtById = new Map(
+        frequentlyBoughtProducts.map((item) => [item.id, item]),
+      );
+      const frequentlyBoughtReviewStats =
+        await this.loadStoreProductReviewStats(frequentlyBoughtIds);
+      const frequentlyBoughtCategoryCache = new Map<
+        number,
+        Promise<Category | null>
+      >();
+      const frequentlyBoughtTogether = (
+        await Promise.all(
+          frequentlyBoughtIds.map((id) => {
+            const relatedProduct = frequentlyBoughtById.get(id);
+            return relatedProduct
+              ? this.mapStoreProductCard(
+                  relatedProduct,
+                  frequentlyBoughtCategoryCache,
+                  frequentlyBoughtReviewStats.get(id),
+                )
+              : null;
+          }),
+        )
+      ).filter((item): item is StoreProductCard => item !== null);
 
       if (product.category) {
         const categoryWithHierarchy =
@@ -1272,7 +1338,10 @@ export class CustomerService {
           ) as any;
       }
 
-      return successResponse(product, 'Product retrieved successfully');
+      return successResponse(
+        { ...product, frequentlyBoughtTogether },
+        'Product retrieved successfully',
+      );
     } catch (error) {
       throw error;
     }
