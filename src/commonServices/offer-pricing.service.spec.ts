@@ -168,7 +168,7 @@ describe('OfferPricingService', () => {
         discountValue: 50,
       });
       const category = {
-        categoryOffers: [categoryOffer],
+        categoryOffer,
         parent: null,
       } as Category;
 

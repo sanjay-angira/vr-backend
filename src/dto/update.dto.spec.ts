@@ -13,12 +13,47 @@ describe('update DTO numeric values', () => {
 
   it('converts category parent and offer IDs from form strings', async () => {
     const result = await pipe.transform(
-      { parentId: '2', offerIds: ['3', '4'] },
+      { parentId: '2', offerIds: ['3'] },
       { type: 'body', metatype: UpdateCategoryDto },
     );
 
     expect(result.parentId).toBe(2);
-    expect(result.offerIds).toEqual([3, 4]);
+    expect(result.offerIds).toEqual([3]);
+  });
+
+  it('rejects more than one offer on a category, product, or product variant', async () => {
+    await expect(
+      pipe.transform(
+        { offerIds: ['3', '4'] },
+        { type: 'body', metatype: UpdateCategoryDto },
+      ),
+    ).rejects.toThrow();
+
+    await expect(
+      pipe.transform(
+        { productOffers: ['3', '4'] },
+        { type: 'body', metatype: UpdateProductDto },
+      ),
+    ).rejects.toThrow();
+
+    await expect(
+      pipe.transform(
+        {
+          variants: [
+            {
+              name: 'Variant',
+              sku: 'SKU-1',
+              packageHeightCm: 1,
+              packageWidthCm: 1,
+              packageLengthCm: 1,
+              packageWeightGrams: 1,
+              productVariantOffers: ['3', '4'],
+            },
+          ],
+        },
+        { type: 'body', metatype: UpdateProductDto },
+      ),
+    ).rejects.toThrow();
   });
 
   it('converts product and nested variant IDs from form strings', async () => {

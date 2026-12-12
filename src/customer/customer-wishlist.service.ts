@@ -98,9 +98,9 @@ export class CustomerWishlistService {
         'variant',
         'variant.images',
         'variant.product',
-        'variant.product.productOffers',
+        'variant.product.productOffer',
         'variant.product.category',
-        'variant.productVariantOffers',
+        'variant.productVariantOffer',
       ],
       order: { createdAt: 'DESC' },
     });
@@ -168,9 +168,9 @@ export class CustomerWishlistService {
         'variant',
         'variant.images',
         'variant.product',
-        'variant.product.productOffers',
+        'variant.product.productOffer',
         'variant.product.category',
-        'variant.productVariantOffers',
+        'variant.productVariantOffer',
       ],
     });
 
@@ -191,9 +191,9 @@ export class CustomerWishlistService {
         'variant',
         'variant.images',
         'variant.product',
-        'variant.product.productOffers',
+        'variant.product.productOffer',
         'variant.product.category',
-        'variant.productVariantOffers',
+        'variant.productVariantOffer',
       ],
     });
 

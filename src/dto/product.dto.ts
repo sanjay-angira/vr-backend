@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
+  ArrayMaxSize,
   IsArray,
   ArrayUnique,
   IsBoolean,
@@ -165,6 +166,7 @@ export class CreateVariantDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(1, { message: 'A product variant can have only one offer' })
   @IsNumber({}, { each: true })
   productVariantOffers?: number[];
 
@@ -305,6 +307,7 @@ export class CreateProductDto {
 
   @IsArray()
   @IsOptional()
+  @ArrayMaxSize(1, { message: 'A product can have only one offer' })
   @IsNumber({}, { each: true })
   productOffers?: number[];
 
@@ -401,6 +404,7 @@ export class UpdateVariantDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(1, { message: 'A product variant can have only one offer' })
   @Type(() => Number)
   @IsNumber({}, { each: true })
   productVariantOffers?: number[];
@@ -544,6 +548,7 @@ export class UpdateProductDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(1, { message: 'A product can have only one offer' })
   @Type(() => Number)
   @IsNumber({}, { each: true })
   productOffers?: number[];

@@ -2,8 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinTable,
-  ManyToMany,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -82,9 +81,12 @@ export class Category {
   @Column({ type: 'boolean', default: false })
   useAsHeroBanner!: boolean;
 
-  @ManyToMany(() => Offer, (offer) => offer.categories)
-  @JoinTable()
-  categoryOffers!: Offer[];
+  @ManyToOne(() => Offer, (offer) => offer.categories, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'offerId' })
+  categoryOffer!: Offer | null;
 
 
   @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })

@@ -31,7 +31,7 @@ export class ProductsService {
         .createQueryBuilder('product')
         .leftJoinAndSelect('product.category', 'category')
         .leftJoinAndSelect('product.warehouse', 'warehouse')
-        .leftJoinAndSelect('product.productOffers', 'productOffers');
+        .leftJoinAndSelect('product.productOffer', 'productOffer');
 
       if (isPageNumberValid || isPageSizeValid) {
         const skip = (Number(pageNumber) - 1) * Number(pageSize);
@@ -117,7 +117,7 @@ export class ProductsService {
       const product = await this.productsRepo
         .createQueryBuilder('product')
         .leftJoinAndSelect('product.variants', 'variants')
-        .leftJoinAndSelect('product.productOffers', 'productOffers')
+        .leftJoinAndSelect('product.productOffer', 'productOffer')
         .leftJoinAndSelect('product.category', 'category')
         .leftJoinAndSelect('product.warehouse', 'warehouse')
         .leftJoinAndSelect('product.productTags', 'productTags')
@@ -128,8 +128,8 @@ export class ProductsService {
         .leftJoinAndSelect('variants.variantAttributes', 'variantAttributes')
         .leftJoinAndSelect('variantAttributes.attribute', 'variantAttribute')
         .leftJoinAndSelect(
-          'variants.productVariantOffers',
-          'productVariantOffers',
+          'variants.productVariantOffer',
+          'productVariantOffer',
         )
         .leftJoinAndSelect(
           'product.frequentlyBoughtTogether',

@@ -163,7 +163,7 @@ export class AddProductService {
         bestSeller: createProductDto.bestSeller ?? false,
         category: category ?? undefined,
         warehouse: warehouse ?? undefined,
-        productOffers: offers,
+        productOffer: offers[0] ?? null,
         frequentlyBoughtTogether: frequentlyBoughtProducts,
       });
 
@@ -252,13 +252,13 @@ export class AddProductService {
           'variants.images',
           'variants.variantAttributes',
           'variants.variantAttributes.attribute',
-          'variants.productVariantOffers',
+          'variants.productVariantOffer',
           'productAttributes',
           'productAttributes.attribute',
           'images',
           'seo',
           'productTags',
-          'productOffers',
+          'productOffer',
           'category',
         ],
       });

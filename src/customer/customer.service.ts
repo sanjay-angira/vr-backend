@@ -376,9 +376,9 @@ export class CustomerService {
     return this.variationRepository.findOne({
       where: { id: variationId },
       relations: [
-        'productVariantOffers',
+        'productVariantOffer',
         'product',
-        'product.productOffers',
+        'product.productOffer',
         'product.warehouse',
         'product.category',
         'images',
@@ -870,9 +870,9 @@ export class CustomerService {
       const products = await this.productRepository.find({
         where: { id: In(idsToLoad) },
         relations: {
-          variants: { images: true, productVariantOffers: true },
-          category: { categoryOffers: true },
-          productOffers: true,
+          variants: { images: true, productVariantOffer: true },
+          category: { categoryOffer: true },
+          productOffer: true,
         },
         relationLoadStrategy: 'query',
         loadEagerRelations: false,
@@ -984,16 +984,14 @@ export class CustomerService {
 
   private collectAttachedOfferIds(product: Product): Set<number> {
     const ids = new Set<number>();
-    const add = (offers?: Offer[]) => {
-      for (const offer of offers || []) {
-        const id = Number(offer?.id);
-        if (Number.isFinite(id) && id > 0) ids.add(id);
-      }
+    const add = (offer?: Offer | null) => {
+      const id = Number(offer?.id);
+      if (Number.isFinite(id) && id > 0) ids.add(id);
     };
-    add(product.productOffers);
-    add(product.category?.categoryOffers);
+    add(product.productOffer);
+    add(product.category?.categoryOffer);
     for (const variant of product.variants || []) {
-      add(variant.productVariantOffers);
+      add(variant.productVariantOffer);
     }
     return ids;
   }
@@ -1086,9 +1084,7 @@ export class CustomerService {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     const isNew = new Date(product.createdAt) >= thirtyDaysAgo;
-    const isFeatured = (product.productOffers || []).some(
-      (offer) => offer?.isActive,
-    );
+    const isFeatured = Boolean(product.productOffer?.isActive);
     const hasDeal = Number(pricing.discountAmount || 0) > 0;
 
     return {
@@ -1176,7 +1172,7 @@ export class CustomerService {
       const product = await this.productRepository
         .createQueryBuilder('product')
         .leftJoinAndSelect('product.category', 'category')
-        .leftJoinAndSelect('product.productOffers', 'productOffers')
+        .leftJoinAndSelect('product.productOffer', 'productOffer')
         .where('product.id = :productId', { productId: productLookup })
         .andWhere('product.isActive = :isActive', { isActive: true })
         .getOne();
@@ -1190,7 +1186,7 @@ export class CustomerService {
           where: { product: { id: product.id } },
           relations: {
             images: true,
-            productVariantOffers: true,
+            productVariantOffer: true,
             variantAttributes: { attribute: true },
           },
           relationLoadStrategy: 'query',
@@ -1393,10 +1389,10 @@ export class CustomerService {
           where: { id: In(variationIds) },
           relations: [
             'product',
-            'product.productOffers',
+            'product.productOffer',
             'product.warehouse',
             'product.category',
-            'productVariantOffers',
+            'productVariantOffer',
             'images',
           ],
         })

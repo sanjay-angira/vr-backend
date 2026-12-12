@@ -183,17 +183,8 @@ export class UpdateProductVariantService {
           throw new NotFoundException('One or more variant offers not found');
         }
 
-        const existingVariant = await this.variantRepo.findOne({
-          where: { id: savedVariant.id },
-          relations: { productVariantOffers: true },
-        });
-        const previousOffers = existingVariant?.productVariantOffers ?? [];
-
-        await this.variantRepo
-          .createQueryBuilder()
-          .relation(ProductVariant, 'productVariantOffers')
-          .of(savedVariant)
-          .addAndRemove(offers, previousOffers);
+        savedVariant.productVariantOffer = offers[0] ?? null;
+        await this.variantRepo.save(savedVariant);
       }
 
       if (v.images !== undefined) {

@@ -81,7 +81,7 @@ export class OfferPricingService {
 
     const category = await this.categoryRepository.findOne({
       where: { id: categoryId },
-      relations: ['parent', 'categoryOffers'],
+      relations: ['parent', 'categoryOffer'],
     });
 
     if (category?.parent?.id && !visited.has(category.parent.id)) {
@@ -113,7 +113,7 @@ export class OfferPricingService {
     while (currentCategory) {
       this.addOffersToMergedMap(
         merged,
-        currentCategory.categoryOffers || [],
+        currentCategory.categoryOffer ? [currentCategory.categoryOffer] : [],
         'category',
       );
       currentCategory = currentCategory.parent || null;
@@ -187,8 +187,10 @@ export class OfferPricingService {
     category: Category | null,
   ): OfferPricingResult {
     const mergedActiveOffers = this.getMergedActiveOffers({
-      productOffers: product.productOffers || [],
-      variantOffers: variant.productVariantOffers || [],
+      productOffers: product.productOffer ? [product.productOffer] : [],
+      variantOffers: variant.productVariantOffer
+        ? [variant.productVariantOffer]
+        : [],
       category,
     });
 
@@ -207,8 +209,10 @@ export class OfferPricingService {
     const hasValidPayPrice = Number.isFinite(payPrice) && payPrice > 0;
 
     const mergedActiveOffers = this.getMergedActiveOffers({
-      productOffers: product.productOffers || [],
-      variantOffers: variant.productVariantOffers || [],
+      productOffers: product.productOffer ? [product.productOffer] : [],
+      variantOffers: variant.productVariantOffer
+        ? [variant.productVariantOffer]
+        : [],
       category,
     });
 

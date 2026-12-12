@@ -67,7 +67,7 @@ export class AddProductVariantService {
         description: v.description ?? null,
         productVariantTags: v.productVariantTags?.trim() || null,
         product: { id: product.id },
-        productVariantOffers: offers,
+        productVariantOffer: offers[0] ?? null,
       });
 
       const savedVariant = await this.variantRepo.save(newVariant);

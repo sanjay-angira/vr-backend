@@ -45,12 +45,12 @@ export class CreateOfferDto {
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  startDate: string;
+  startDate?: string;
 
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  endDate: string;
+  endDate?: string;
 
   @ApiProperty()
   @IsBoolean()
@@ -66,6 +66,7 @@ export class CreateOfferDto {
   @IsBoolean()
   @IsOptional()
   useAsHeroBanner?: boolean;
+
 }
 
 export class UpdateOfferDto {
@@ -103,12 +104,12 @@ export class UpdateOfferDto {
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  startDate: string;
+  startDate?: string;
 
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  endDate: string;
+  endDate?: string;
 
   @ApiProperty()
   @IsBoolean()
@@ -124,6 +125,7 @@ export class UpdateOfferDto {
   @IsBoolean()
   @IsOptional()
   useAsHeroBanner?: boolean;
+
 }
 
 export class OfferResponseDto {

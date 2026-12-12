@@ -76,9 +76,12 @@ export class Product {
   })
   variants!: ProductVariant[];
 
-  @ManyToMany(() => Offer, (offer) => offer.products)
-  @JoinTable()
-  productOffers!: Offer[];
+  @ManyToOne(() => Offer, (offer) => offer.products, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'offerId' })
+  productOffer!: Offer | null;
 
   @OneToMany(() => Tags, (tag) => tag.product, { cascade: true, eager: true })
   productTags!: Tags[];

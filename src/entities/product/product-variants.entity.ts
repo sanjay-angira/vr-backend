@@ -7,8 +7,7 @@ import {
   UpdateDateColumn,
   OneToMany,
   Index,
-  ManyToMany,
-  JoinTable,
+  JoinColumn,
 } from 'typeorm';
 import { Product } from './product.entity';
 import { VariantAttribute } from './product-variant-attribute.entity';
@@ -60,9 +59,12 @@ export class ProductVariant {
   @OneToMany(() => VariantImage, (image) => image.variant, { cascade: true })
   images!: VariantImage[];
 
-  @ManyToMany(() => Offer, (offer) => offer.productVariants)
-  @JoinTable()
-  productVariantOffers!: Offer[];
+  @ManyToOne(() => Offer, (offer) => offer.productVariants, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'offerId' })
+  productVariantOffer!: Offer | null;
 
   @ManyToOne(() => Product, (product) => product.variants, {
     onDelete: 'CASCADE',

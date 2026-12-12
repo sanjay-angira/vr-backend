@@ -50,7 +50,7 @@ export class UpdateProductService {
     try {
       const relationsToLoad: string[] = [];
       if (updateProductDto.productOffers !== undefined) {
-        relationsToLoad.push('productOffers');
+        relationsToLoad.push('productOffer');
       }
       if (updateProductDto.productTags !== undefined) {
         relationsToLoad.push('productTags');
@@ -148,19 +148,7 @@ export class UpdateProductService {
           }
         }
 
-        const previous = product.productOffers ?? [];
-        const nextIds = new Set(offers.map((o) => o.id));
-        const previousIds = new Set(previous.map((o) => o.id));
-        const toAdd = offers.filter((o) => !previousIds.has(o.id));
-        const toRemove = previous.filter((o) => !nextIds.has(o.id));
-        if (toAdd.length || toRemove.length) {
-          await this.productRepo
-            .createQueryBuilder()
-            .relation(Product, 'productOffers')
-            .of(product)
-            .addAndRemove(toAdd, toRemove);
-        }
-        product.productOffers = offers;
+        product.productOffer = offers[0] ?? null;
       }
 
       /* ================= UPDATE PRODUCT TAGS ================= */
@@ -258,7 +246,7 @@ export class UpdateProductService {
           'variants.variantAttributes.attribute',
           'seo',
           'productTags',
-          'productOffers',
+          'productOffer',
           'frequentlyBoughtTogether',
           'productAttributes',
           'productAttributes.attribute',

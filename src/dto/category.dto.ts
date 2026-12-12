@@ -10,6 +10,7 @@ import {
   Min,
   ArrayNotEmpty,
   ArrayUnique,
+  ArrayMaxSize,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -206,6 +207,7 @@ export class CreateCategoryDto {
   @ApiPropertyOptional({ type: [Number], example: [1, 2] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(1, { message: 'A category can have only one offer' })
   @IsNumber({}, { each: true })
   offerIds?: number[];
 
@@ -278,6 +280,7 @@ export class UpdateCategoryDto {
   @ApiPropertyOptional({ type: [Number] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(1, { message: 'A category can have only one offer' })
   @Type(() => Number)
   @IsNumber({}, { each: true })
   offerIds?: number[];

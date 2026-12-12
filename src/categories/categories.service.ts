@@ -92,7 +92,7 @@ export class CategoriesService {
         showOnHomePage,
         useAsHeroBanner: useAsHeroBanner ?? false,
         parent,
-        categoryOffers: offers,
+        categoryOffer: offers[0] ?? null,
       });
 
       if (seo) {
@@ -103,7 +103,7 @@ export class CategoriesService {
 
       const fullResult = await this.categoryRepo.findOne({
         where: { id: result.id },
-        relations: ['parent', 'categoryOffers', 'seo'],
+        relations: ['parent', 'categoryOffer', 'seo'],
       });
 
       return successResponse(fullResult, 'Category created', 201);
@@ -133,7 +133,7 @@ export class CategoriesService {
       const qb = this.categoryRepo
         .createQueryBuilder('category')
         .leftJoinAndSelect('category.parent', 'parent')
-        .leftJoinAndSelect('category.categoryOffers', 'categoryOffers')
+        .leftJoinAndSelect('category.categoryOffer', 'categoryOffer')
         .leftJoinAndSelect('category.seo', 'seo')
         .orderBy(`category.${column}`, order as 'ASC' | 'DESC')
         .skip(skip)
@@ -199,7 +199,7 @@ export class CategoriesService {
     try {
       const category = await this.categoryRepo.findOne({
         where: { id },
-        relations: ['parent', 'categoryOffers', 'seo'],
+        relations: ['parent', 'categoryOffer', 'seo'],
       });
       if (!category) throw new NotFoundException('Category not found');
       return successResponse(category, 'Category fetched');
@@ -231,7 +231,7 @@ export class CategoriesService {
     try {
       const category = await this.categoryRepo.findOne({
         where: { id },
-        relations: ['categoryOffers', 'seo'],
+        relations: ['categoryOffer', 'seo'],
       });
       if (!category) throw new NotFoundException('Category not found');
 
@@ -288,9 +288,9 @@ export class CategoriesService {
           if (offers.length !== offerIds.length) {
             throw new NotFoundException('One or more offers not found');
           }
-          category.categoryOffers = offers;
+          category.categoryOffer = offers[0] ?? null;
         } else {
-          category.categoryOffers = [];
+          category.categoryOffer = null;
         }
       }
 
@@ -298,7 +298,7 @@ export class CategoriesService {
 
       const fullResult = await this.categoryRepo.findOne({
         where: { id },
-        relations: ['parent', 'categoryOffers', 'seo'],
+        relations: ['parent', 'categoryOffer', 'seo'],
       });
 
       return successResponse(fullResult, 'Category updated');

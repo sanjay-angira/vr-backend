@@ -23,6 +23,7 @@ import { migrateNewsletterSubscribers } from './commonServices/migrate-newslette
 import { migrateBannerResponsiveFields } from './commonServices/migrate-banner-responsive-fields';
 import { migrateProductVariantTags } from './commonServices/migrate-product-variant-tags';
 import { migrateProductMedia } from './commonServices/migrate-product-media';
+import { migrateOfferTargetRelations } from './commonServices/migrate-offer-target-relations';
 
 async function prepareImageUrlColumns() {
   const prep = new DataSource({
@@ -56,6 +57,7 @@ async function prepareImageUrlColumns() {
     await migrateBrandRemoval(prep);
     await migrateWarehouses(prep);
     await migrateOfferResponsiveImages(prep);
+    await migrateOfferTargetRelations(prep);
     await migrateCouponTimeBased(prep);
     await migrateNewsletterSubscribers(prep);
   } finally {

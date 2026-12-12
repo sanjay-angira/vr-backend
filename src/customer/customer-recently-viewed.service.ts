@@ -278,8 +278,8 @@ export class CustomerRecentlyViewedService {
       relations: [
         'variants',
         'variants.images',
-        'variants.productVariantOffers',
-        'productOffers',
+        'variants.productVariantOffer',
+        'productOffer',
         'category',
         'reviews',
       ],

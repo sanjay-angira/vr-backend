@@ -4,7 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToMany,
+  OneToMany,
 } from 'typeorm';
 import { Category } from '../productCategory/category.entity';
 import { Product } from './product.entity';
@@ -60,15 +60,15 @@ export class Offer {
   @Column({ type: 'boolean', default: false })
   useAsHeroBanner!: boolean;
 
-  @ManyToMany(() => Category, (category: Category) => category.categoryOffers)
+  @OneToMany(() => Category, (category: Category) => category.categoryOffer)
   categories!: Category[];
 
-  @ManyToMany(() => Product, (product: Product) => product.productOffers)
+  @OneToMany(() => Product, (product: Product) => product.productOffer)
   products!: Product[];
 
-  @ManyToMany(
+  @OneToMany(
     () => ProductVariant,
-    (productVariant: ProductVariant) => productVariant.productVariantOffers,
+    (productVariant: ProductVariant) => productVariant.productVariantOffer,
   )
   productVariants!: ProductVariant[];
 

@@ -52,13 +52,14 @@ export class ProductsController {
           isActive: true,
           brandId: 1,
           category: 1,
-          productOffers: [1, 2],
+          productOffers: [1],
           productTags: [1, 2],
           frequentlyBoughtTogether: [3, 4],
           attributes: [{ attributeId: 1 }, { attributeId: 2 }],
           images: [
             {
-              originalUrl: 'https://cdn.example.com/products/turmeric/front.jpg',
+              originalUrl:
+                'https://cdn.example.com/products/turmeric/front.jpg',
               sortOrder: 1,
             },
             {
@@ -130,7 +131,7 @@ export class ProductsController {
           brandId: 1,
           category: 1,
 
-          productOffers: [1, 2],
+          productOffers: [1],
           productTags: [1, 2],
           attributes: [{ attributeId: 1 }, { attributeId: 2 }],
           images: [
@@ -151,7 +152,8 @@ export class ProductsController {
               stock: 40,
               images: [
                 {
-                  originalUrl: 'https://cdn.example.com/products/s21/128-v2.jpg',
+                  originalUrl:
+                    'https://cdn.example.com/products/s21/128-v2.jpg',
                   sortOrder: 1,
                 },
               ],
@@ -163,7 +165,8 @@ export class ProductsController {
               stock: 25,
               images: [
                 {
-                  originalUrl: 'https://cdn.example.com/products/s21/256-v2.jpg',
+                  originalUrl:
+                    'https://cdn.example.com/products/s21/256-v2.jpg',
                   sortOrder: 1,
                 },
               ],
@@ -175,7 +178,8 @@ export class ProductsController {
               sku: 'SGS21-512',
               images: [
                 {
-                  originalUrl: 'https://cdn.example.com/products/s21/512-v2.jpg',
+                  originalUrl:
+                    'https://cdn.example.com/products/s21/512-v2.jpg',
                   sortOrder: 1,
                 },
               ],
