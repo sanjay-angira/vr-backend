@@ -293,7 +293,7 @@ async function migrateTargetRelation(
         .map(({ targetId, offerId }, index) => {
           parameters.push(targetId, offerId);
           const parameter = index * 2;
-          return `($${parameter + 1}, $${parameter + 2})`;
+          return `($${parameter + 1}::integer, $${parameter + 2}::integer)`;
         })
         .join(', ');
 

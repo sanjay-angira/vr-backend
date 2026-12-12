@@ -109,5 +109,11 @@ describe('migrateOfferTargetRelations', () => {
         parameters: [1, 2],
       }),
     );
+    expect(executed).toContainEqual(
+      expect.objectContaining({
+        sql: expect.stringContaining('($1::integer, $2::integer)'),
+        parameters: [1, 2],
+      }),
+    );
   });
 });
