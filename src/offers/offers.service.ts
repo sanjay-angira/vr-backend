@@ -191,13 +191,13 @@ export class OffersService {
 
       offer.offerName = offerName;
       offer.offerSlug = await this.generateUniqueOfferSlug(offerName, id);
-      if (desktopImage !== undefined) {
+      if (desktopImage !== undefined && desktopImage !== null) {
         offer.desktopImage = desktopImage.trim() || null;
       }
-      if (tabletImage !== undefined) {
+      if (tabletImage !== undefined && tabletImage !== null) {
         offer.tabletImage = tabletImage.trim() || null;
       }
-      if (mobileImage !== undefined) {
+      if (mobileImage !== undefined && mobileImage !== null) {
         offer.mobileImage = mobileImage.trim() || null;
       }
       offer.discountValue = discountValue;
@@ -206,7 +206,7 @@ export class OffersService {
       offer.startDate = timeBased ? new Date(startDate!) : null;
       offer.endDate = timeBased ? new Date(endDate!) : null;
       offer.isActive = isActive;
-      if (useAsHeroBanner !== undefined) {
+      if (useAsHeroBanner !== undefined && useAsHeroBanner !== null) {
         offer.useAsHeroBanner = useAsHeroBanner;
       }
 

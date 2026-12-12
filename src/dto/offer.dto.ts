@@ -11,10 +11,9 @@ import {
 import { DiscountType } from '../entities/product/offer.entity';
 
 export class CreateOfferDto {
-  @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  offerName: string;
+  offerName!: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -34,13 +33,13 @@ export class CreateOfferDto {
   @ApiProperty({ enum: DiscountType })
   @IsEnum(DiscountType)
   @IsNotEmpty()
-  discountType: DiscountType;
+  discountType?: DiscountType;
 
   @ApiProperty()
   @IsNumber()
   @Min(0.01)
   @IsNotEmpty()
-  discountValue: number;
+  discountValue?: number;
 
   @ApiPropertyOptional()
   @IsString()
@@ -55,12 +54,12 @@ export class CreateOfferDto {
   @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
-  timeBased: boolean;
+  timeBased?: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
-  isActive: boolean;
+  isActive?: boolean;
 
   @ApiPropertyOptional({ default: false })
   @IsBoolean()
@@ -73,38 +72,35 @@ export class UpdateOfferDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  offerName: string;
+  offerName!: string;
 
-  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  desktopImage?: string;
+  desktopImage!: string;
 
-  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  tabletImage?: string;
+  tabletImage!: string;
 
-  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  mobileImage?: string;
+  mobileImage!: string;
 
   @ApiProperty({ enum: DiscountType })
   @IsEnum(DiscountType)
   @IsNotEmpty()
-  discountType: DiscountType;
+  discountType!: DiscountType;
 
   @ApiProperty()
   @IsNumber()
   @Min(0.01)
   @IsNotEmpty()
-  discountValue: number;
+  discountValue!: number;
 
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  startDate?: string;
+  startDate!: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -114,29 +110,29 @@ export class UpdateOfferDto {
   @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
-  timeBased: boolean;
+  timeBased!: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiPropertyOptional({ default: false })
   @IsBoolean()
   @IsOptional()
-  useAsHeroBanner?: boolean;
+  useAsHeroBanner!: boolean;
 
 }
 
 export class OfferResponseDto {
   @ApiProperty()
-  id: number;
+  id?: number;
 
   @ApiProperty()
-  offerName: string;
+  offerName?: string;
 
   @ApiProperty()
-  offerSlug: string;
+  offerSlug?: string;
 
   @ApiPropertyOptional()
   desktopImage?: string | null;
@@ -148,26 +144,26 @@ export class OfferResponseDto {
   mobileImage?: string | null;
 
   @ApiProperty({ enum: DiscountType })
-  discountType: DiscountType;
+  discountType?: DiscountType;
 
   @ApiProperty()
-  discountValue: number;
+  discountValue?: number;
 
   @ApiProperty()
-  startDate: Date;
+  startDate?: Date;
 
   @ApiProperty()
-  endDate: Date;
+  endDate?: Date;
 
   @ApiProperty()
-  isActive: boolean;
+  isActive?: boolean;
 
   @ApiProperty()
-  useAsHeroBanner: boolean;
+  useAsHeroBanner? : boolean;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt?: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt?: Date;
 }
