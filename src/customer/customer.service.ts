@@ -1248,6 +1248,7 @@ export class CustomerService {
             return {
               id: variant.id,
               name: variant.name,
+              productVariantTags: variant.productVariantTags,
               slug: variant.slug,
               price: variant.price,
               stock: variant.stock,
