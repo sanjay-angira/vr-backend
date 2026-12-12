@@ -24,6 +24,7 @@ import { migrateBannerResponsiveFields } from './commonServices/migrate-banner-r
 import { migrateProductVariantTags } from './commonServices/migrate-product-variant-tags';
 import { migrateProductMedia } from './commonServices/migrate-product-media';
 import { migrateOfferTargetRelations } from './commonServices/migrate-offer-target-relations';
+import { migrateAnnouncements } from './commonServices/migrate-announcements';
 
 async function prepareImageUrlColumns() {
   const prep = new DataSource({
@@ -48,6 +49,7 @@ async function prepareImageUrlColumns() {
     await migrateProductPosition(prep);
     await removeCmsSections(prep);
     await removeHeaderCms(prep);
+    await migrateAnnouncements(prep);
     await migrateCategorySeoFields(prep);
     await migrateProductVariantPackageDimensions(prep);
     await migrateProductVariantTags(prep);
