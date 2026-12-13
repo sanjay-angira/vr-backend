@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -238,9 +239,34 @@ export class S3Service {
   ): Promise<{ buffer: Buffer; contentType?: string; key: string }> {
     this.assertCredentialsConfigured();
 
-    const objectKey =
-      this.getObjectKeyFromUrl(fileUrlOrKey, null) ||
-      fileUrlOrKey.replace(/^\/+/, '');
+    const trimmedUrlOrKey = fileUrlOrKey.trim();
+    let objectKey: string;
+
+    if (/^https?:\/\//i.test(trimmedUrlOrKey)) {
+      let parsedUrl: URL;
+      try {
+        parsedUrl = new URL(trimmedUrlOrKey);
+      } catch {
+        throw new BadRequestException('Invalid image URL');
+      }
+
+      const allowedHosts = [
+        `${this.bucket}.s3.${this.region}.amazonaws.com`,
+        `${this.bucket}.s3.amazonaws.com`,
+        `${this.bucket}.s3-${this.region}.amazonaws.com`,
+      ];
+      if (!allowedHosts.includes(parsedUrl.hostname.toLowerCase())) {
+        throw new BadRequestException('Only images stored in S3 can be downloaded');
+      }
+
+      try {
+        objectKey = decodeURIComponent(parsedUrl.pathname).replace(/^\/+/, '');
+      } catch {
+        throw new BadRequestException('Invalid image URL');
+      }
+    } else {
+      objectKey = trimmedUrlOrKey.replace(/^\/+/, '');
+    }
 
     if (!objectKey) {
       throw new InternalServerErrorException(

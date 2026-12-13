@@ -3,7 +3,10 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Post,
+  Query,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -103,6 +106,28 @@ export class UploadController {
     );
 
     return successResponse(result, 'File uploaded successfully');
+  }
+
+  @Get('download')
+  @ApiOperation({ summary: 'Download an image from S3' })
+  async downloadImage(
+    @Query('url') fileUrl?: string,
+  ): Promise<StreamableFile> {
+    if (!fileUrl?.trim()) {
+      throw new BadRequestException('Image URL is required');
+    }
+
+    const { buffer, contentType, key } =
+      await this.s3Service.getObjectBuffer(fileUrl);
+    const fileName = (key.split('/').pop() || 'banner-image').replace(
+      /[^\w.-]/g,
+      '_',
+    );
+
+    return new StreamableFile(buffer, {
+      type: contentType || 'application/octet-stream',
+      disposition: `attachment; filename="${fileName}"`,
+    });
   }
 
   @Delete()
