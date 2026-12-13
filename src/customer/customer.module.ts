@@ -35,6 +35,7 @@ import { CmsPageModule } from 'src/cms-page/cms-page.module';
 import { ContactUsLeadsModule } from 'src/contact-us-leads/contact-us-leads.module';
 import { CouponsModule } from 'src/coupons/coupons.module';
 import { NewsletterModule } from 'src/newsletter/newsletter.module';
+import { RedisModule } from 'src/redis/redis.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { NewsletterModule } from 'src/newsletter/newsletter.module';
       Offer,
     ]),
     CommonModule,
+    RedisModule,
     ShippingModule,
     AnnouncementsModule,
     CmsPageModule,

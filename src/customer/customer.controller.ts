@@ -38,6 +38,7 @@ import { ApplyCouponDto } from 'src/dto/coupon.dto';
 import { AddRecentlyViewedDto } from 'src/dto/recently-viewed.dto';
 import { CustomerRecentlyViewedService } from './customer-recently-viewed.service';
 import { CustomerApi } from 'src/commonServices/admin-api.decorator';
+import { RedisService } from 'src/redis/redis.service';
 import { CustomerCategoryService } from './customer-category.service';
 
 type CustomerRequest = Request & { customerId?: number };
@@ -53,13 +54,16 @@ export class CustomerController {
     private readonly customerWishlistService: CustomerWishlistService,
     private readonly customerRecentlyViewedService: CustomerRecentlyViewedService,
     private readonly customerCategoryService: CustomerCategoryService,
+    private readonly redisCacheService: RedisService,
   ) {}
 
   @Get('banners')
   @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get active banners for the storefront homepage' })
   async getBanners() {
-    return this.customerService.getBanners();
+    return this.redisCacheService.getOrLoad('banners', {}, () =>
+      this.customerService.getBanners(),
+    );
   }
 
   @Get('sitemap')
@@ -69,7 +73,9 @@ export class CustomerController {
       'Lightweight product/blog/category slugs for storefront sitemap.xml',
   })
   async getSitemapEntries() {
-    return this.customerService.getSitemapEntries();
+    return this.redisCacheService.getOrLoad('sitemap', {}, () =>
+      this.customerService.getSitemapEntries(),
+    );
   }
 
   @Get('blogs')
@@ -85,19 +91,19 @@ export class CustomerController {
     @Query('search') search?: string,
     @Query('categorySlug') categorySlug?: string,
   ) {
-    return this.customerBlogService.getBlogs({
-      pageNumber,
-      pageSize,
-      search,
-      categorySlug,
-    });
+    const params = { pageNumber, pageSize, search, categorySlug };
+    return this.redisCacheService.getOrLoad('blogs', params, () =>
+      this.customerBlogService.getBlogs(params),
+    );
   }
 
   @Get('blog-filters')
   @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get blog filter options (categories)' })
   async getBlogFilters() {
-    return this.customerBlogService.getBlogFilters();
+    return this.redisCacheService.getOrLoad('blog-filters', {}, () =>
+      this.customerBlogService.getBlogFilters(),
+    );
   }
 
   @Get('blog/:slug')
@@ -105,7 +111,9 @@ export class CustomerController {
   @ApiOperation({ summary: 'Get published blog details by slug' })
   @ApiParam({ name: 'slug', required: true, type: String })
   async getBlogBySlug(@Param('slug') slug: string) {
-    return this.customerBlogService.getBlogBySlug(slug);
+    return this.redisCacheService.getOrLoad('blog-by-slug', { slug }, () =>
+      this.customerBlogService.getBlogBySlug(slug),
+    );
   }
 
   @Get('search')
@@ -126,7 +134,11 @@ export class CustomerController {
     description: 'Max products and categories to return (default 8, max 20)',
   })
   async searchStore(@Query('q') q?: string, @Query('limit') limit?: string) {
-    return this.customerService.searchStore(q, limit);
+    return this.redisCacheService.getOrLoad(
+      'search',
+      { q, limit },
+      () => this.customerService.searchStore(q, limit),
+    );
   }
 
   @Get('categories')
@@ -151,7 +163,10 @@ export class CustomerController {
     @Query('pageNumber') pageNumber?: string,
     @Query('pageSize') pageSize?: string,
   ) {
-    return this.customerCategoryService.getStoreCategories({ pageNumber, pageSize });
+    const params = { pageNumber, pageSize };
+    return this.redisCacheService.getOrLoad('categories', params, () =>
+      this.customerCategoryService.getStoreCategories(params),
+    );
   }
 
   @Get('category/:slug')
@@ -159,7 +174,11 @@ export class CustomerController {
   @ApiOperation({ summary: 'Get a published product category by slug' })
   @ApiParam({ name: 'slug', required: true, type: String })
   async getCategoryBySlug(@Param('slug') slug: string) {
-    return this.customerCategoryService.getStoreCategoryBySlug(slug);
+    return this.redisCacheService.getOrLoad(
+      'category-by-slug',
+      { slug },
+      () => this.customerCategoryService.getStoreCategoryBySlug(slug),
+    );
   }
 
   @Get('store-filters')
@@ -168,7 +187,9 @@ export class CustomerController {
     summary: 'Get store filter options (categories, price range, banners)',
   })
   async getStoreFilters() {
-    return this.customerService.getStoreFilters();
+    return this.redisCacheService.getOrLoad('store-filters', {}, () =>
+      this.customerService.getStoreFilters(),
+    );
   }
 
   @Get('all-products')
@@ -217,7 +238,9 @@ export class CustomerController {
   @ApiQuery({ name: 'bestSeller', required: false, type: Boolean })
   @ApiQuery({ name: 'bestDeals', required: false, type: Boolean })
   async getStoreProducts(@Query() query: StoreProductsQueryDto) {
-    return this.customerService.getStoreProducts(query);
+    return this.redisCacheService.getOrLoad('store-products', query, () =>
+      this.customerService.getStoreProducts(query),
+    );
   }
 
   @Get('product/:slug')
@@ -230,7 +253,9 @@ export class CustomerController {
     example: 'samsung-galaxy-s21',
   })
   async getProductBySlug(@Param('slug') slug: string) {
-    return this.customerService.getProductBySlug(slug);
+    return this.redisCacheService.getOrLoad('product-by-slug', { slug }, () =>
+      this.customerService.getProductBySlug(slug),
+    );
   }
 
   @Get('reviews')
@@ -244,7 +269,10 @@ export class CustomerController {
     @Query('pageNumber') pageNumber?: string,
     @Query('pageSize') pageSize?: string,
   ) {
-    return this.customerService.getHomepageReviews({ pageNumber, pageSize });
+    const params = { pageNumber, pageSize };
+    return this.redisCacheService.getOrLoad('reviews', params, () =>
+      this.customerService.getHomepageReviews(params),
+    );
   }
 
   @Post('add-cart-item')

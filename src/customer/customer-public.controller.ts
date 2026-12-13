@@ -15,6 +15,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CustomerApi } from 'src/commonServices/admin-api.decorator';
+import { RedisService } from 'src/redis/redis.service';
 import { CmsPageQueryDto } from 'src/dto/cms-page.dto';
 import { PaginationDto } from 'src/dto/common.dto';
 import {
@@ -43,20 +44,27 @@ export class CustomerPublicController {
     private readonly newsletterService: NewsletterService,
     private readonly contactUsLeadsService: ContactUsLeadsService,
     private readonly shippingService: ShippingService,
+    private readonly redisCacheService: RedisService,
   ) {}
 
   @Get('coupons/public')
   @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get active public coupons for the storefront' })
   findPublicCoupons(@Query() paginationDto: PaginationDto) {
-    return this.couponsService.findPublic(paginationDto);
+    return this.redisCacheService.getOrLoad(
+      'public-coupons',
+      paginationDto,
+      () => this.couponsService.findPublic(paginationDto),
+    );
   }
 
   @Get('cms-pages/public')
   @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get active CMS page summaries for the storefront' })
   findPublicCmsPages(@Query() query: CmsPageQueryDto) {
-    return this.cmsPageService.findPublic(query);
+    return this.redisCacheService.getOrLoad('cms-pages', query, () =>
+      this.cmsPageService.findPublic(query),
+    );
   }
 
   @Get('cms-pages/slug/:slug')
@@ -64,14 +72,18 @@ export class CustomerPublicController {
   @ApiOperation({ summary: 'Get an active CMS page by slug' })
   @ApiParam({ name: 'slug', type: String })
   findPublicCmsPageBySlug(@Param('slug') slug: string) {
-    return this.cmsPageService.findBySlug(slug, true);
+    return this.redisCacheService.getOrLoad('cms-page-by-slug', { slug }, () =>
+      this.cmsPageService.findBySlug(slug, true),
+    );
   }
 
   @Get('announcements/active')
   @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get active announcements for the storefront' })
   findActiveAnnouncements() {
-    return this.announcementsService.findActive();
+    return this.redisCacheService.getOrLoad('announcements', {}, () =>
+      this.announcementsService.findActive(),
+    );
   }
 
   @Post('newsletter/subscribe')
@@ -124,22 +136,40 @@ export class CustomerPublicController {
         ? paymentMode
         : 'Pre-paid';
 
-    const payload = await this.shippingService.checkPincode(pincode ?? '', {
-      subtotal: Number(subtotal) || 0,
-      weightGrams: Number(weightGrams) || 0,
-      packageHeightCm:
-        packageHeightCm === undefined ? undefined : Number(packageHeightCm),
-      packageWidthCm:
-        packageWidthCm === undefined ? undefined : Number(packageWidthCm),
-      packageLengthCm:
-        packageLengthCm === undefined ? undefined : Number(packageLengthCm),
-      productVariantId: variantId === undefined ? undefined : Number(variantId),
+    const params = {
+      pincode,
+      subtotal,
+      weightGrams,
+      packageHeightCm,
+      packageWidthCm,
+      packageLengthCm,
+      variantId,
       paymentMode: safePaymentMode,
-    });
+    };
 
-    return successResponse(
-      payload,
-      payload.message || 'Delivery status checked',
+    return this.redisCacheService.getOrLoad(
+      'shipping-serviceability',
+      params,
+      async () => {
+        const payload = await this.shippingService.checkPincode(pincode ?? '', {
+          subtotal: Number(subtotal) || 0,
+          weightGrams: Number(weightGrams) || 0,
+          packageHeightCm:
+            packageHeightCm === undefined ? undefined : Number(packageHeightCm),
+          packageWidthCm:
+            packageWidthCm === undefined ? undefined : Number(packageWidthCm),
+          packageLengthCm:
+            packageLengthCm === undefined ? undefined : Number(packageLengthCm),
+          productVariantId:
+            variantId === undefined ? undefined : Number(variantId),
+          paymentMode: safePaymentMode,
+        });
+
+        return successResponse(
+          payload,
+          payload.message || 'Delivery status checked',
+        );
+      },
     );
   }
 
@@ -152,14 +182,20 @@ export class CustomerPublicController {
     @Query('lat') latitude?: string,
     @Query('lng') longitude?: string,
   ) {
-    const payload = await this.shippingService.reverseGeocode(
-      latitude ?? '',
-      longitude ?? '',
-    );
+    return this.redisCacheService.getOrLoad(
+      'shipping-location',
+      { latitude, longitude },
+      async () => {
+        const payload = await this.shippingService.reverseGeocode(
+          latitude ?? '',
+          longitude ?? '',
+        );
 
-    return successResponse(
-      payload,
-      payload.message || 'Location lookup completed',
+        return successResponse(
+          payload,
+          payload.message || 'Location lookup completed',
+        );
+      },
     );
   }
 
@@ -187,16 +223,33 @@ export class CustomerPublicController {
     }
 
     const validatedPaymentMode: PaymentMode = paymentMode;
-    const payload = await this.shippingService.calculateShipping({
-      deliveryPincode: deliveryPincode ?? '',
-      weightGrams: Number(weightGrams),
-      packageHeightCm: Number(packageHeightCm),
-      packageWidthCm: Number(packageWidthCm),
-      packageLengthCm: Number(packageLengthCm),
-      productVariantId: variantId === undefined ? undefined : Number(variantId),
+    const params = {
+      deliveryPincode,
+      weightGrams,
+      packageHeightCm,
+      packageWidthCm,
+      packageLengthCm,
+      variantId,
       paymentMode: validatedPaymentMode,
-    });
+    };
 
-    return successResponse(payload, 'Shipping estimate fetched');
+    return this.redisCacheService.getOrLoad(
+      'shipping-estimate',
+      params,
+      async () => {
+        const payload = await this.shippingService.calculateShipping({
+          deliveryPincode: deliveryPincode ?? '',
+          weightGrams: Number(weightGrams),
+          packageHeightCm: Number(packageHeightCm),
+          packageWidthCm: Number(packageWidthCm),
+          packageLengthCm: Number(packageLengthCm),
+          productVariantId:
+            variantId === undefined ? undefined : Number(variantId),
+          paymentMode: validatedPaymentMode,
+        });
+
+        return successResponse(payload, 'Shipping estimate fetched');
+      },
+    );
   }
 }
