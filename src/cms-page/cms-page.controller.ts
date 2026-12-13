@@ -16,7 +16,7 @@ import {
   CmsPageQueryDto,
   UpdateCmsPageDto,
 } from '../dto/cms-page.dto';
-import { AdminApi, PublicApi } from '../commonServices/admin-api.decorator';
+import { AdminApi } from '../commonServices/admin-api.decorator';
 
 @ApiTags('CMS Pages')
 @AdminApi()
@@ -34,21 +34,6 @@ export class CmsPageController {
   @ApiOperation({ summary: 'Get all CMS pages' })
   findAll(@Query() query: CmsPageQueryDto) {
     return this.cmsPageService.findAll(query);
-  }
-
-  @Get('public')
-  @PublicApi()
-  @ApiOperation({ summary: 'Get active CMS page summaries for the storefront' })
-  findPublic(@Query() query: CmsPageQueryDto) {
-    return this.cmsPageService.findPublic(query);
-  }
-
-  @Get('slug/:slug')
-  @PublicApi()
-  @ApiOperation({ summary: 'Get CMS page by slug' })
-  @ApiParam({ name: 'slug', type: String })
-  findBySlug(@Param('slug') slug: string) {
-    return this.cmsPageService.findBySlug(slug, true);
   }
 
   @Get(':id')

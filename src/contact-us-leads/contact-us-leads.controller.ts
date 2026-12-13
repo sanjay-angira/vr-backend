@@ -6,7 +6,6 @@ import {
   Param,
   ParseIntPipe,
   Patch,
-  Post,
   Query,
 } from '@nestjs/common';
 import {
@@ -17,35 +16,15 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { PaginationDto } from 'src/dto/common.dto';
-import {
-  SendContactLeadOtpDto,
-  UpdateContactLeadStatusDto,
-  VerifyContactLeadOtpDto,
-} from 'src/dto/contact-us-lead.dto';
+import { UpdateContactLeadStatusDto } from 'src/dto/contact-us-lead.dto';
 import { ContactUsLeadsService } from './contact-us-leads.service';
-import { AdminApi, PublicApi } from '../commonServices/admin-api.decorator';
+import { AdminApi } from '../commonServices/admin-api.decorator';
 
 @ApiTags('Contact Us Leads')
 @AdminApi()
 @Controller()
 export class ContactUsLeadsController {
   constructor(private readonly contactUsLeadsService: ContactUsLeadsService) {}
-
-  @Post('customer/contact-us/send-otp')
-  @PublicApi()
-  @ApiOperation({ summary: 'Send OTP for contact-us lead email verification' })
-  @ApiBody({ type: SendContactLeadOtpDto })
-  async sendOtp(@Body() sendContactLeadOtpDto: SendContactLeadOtpDto) {
-    return this.contactUsLeadsService.sendOtp(sendContactLeadOtpDto);
-  }
-
-  @Post('customer/contact-us/verify-otp')
-  @PublicApi()
-  @ApiOperation({ summary: 'Verify OTP and create contact-us lead' })
-  @ApiBody({ type: VerifyContactLeadOtpDto })
-  async verifyOtp(@Body() verifyContactLeadOtpDto: VerifyContactLeadOtpDto) {
-    return this.contactUsLeadsService.verifyOtp(verifyContactLeadOtpDto);
-  }
 
   @Get('contact-us-leads')
   @ApiOperation({ summary: 'Get all contact us leads' })

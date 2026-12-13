@@ -9,7 +9,7 @@ import {
   Put,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { AdminApi, PublicApi } from '../commonServices/admin-api.decorator';
+import { AdminApi } from '../commonServices/admin-api.decorator';
 import {
   CreateAnnouncementDto,
   UpdateAnnouncementDto,
@@ -20,13 +20,6 @@ import { AnnouncementsService } from './announcements.service';
 @Controller('announcements')
 export class AnnouncementsController {
   constructor(private readonly announcementsService: AnnouncementsService) {}
-
-  @PublicApi()
-  @Get('active')
-  @ApiOperation({ summary: 'Get active announcements for the storefront' })
-  findActive() {
-    return this.announcementsService.findActive();
-  }
 
   @AdminApi()
   @Get()

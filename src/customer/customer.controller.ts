@@ -56,12 +56,14 @@ export class CustomerController {
   ) {}
 
   @Get('banners')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get active banners for the storefront homepage' })
   async getBanners() {
     return this.customerService.getBanners();
   }
 
   @Get('sitemap')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({
     summary:
       'Lightweight product/blog/category slugs for storefront sitemap.xml',
@@ -71,6 +73,7 @@ export class CustomerController {
   }
 
   @Get('blogs')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get published blogs for website' })
   @ApiQuery({ name: 'pageNumber', required: false, type: Number })
   @ApiQuery({ name: 'pageSize', required: false, type: Number })
@@ -91,12 +94,14 @@ export class CustomerController {
   }
 
   @Get('blog-filters')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get blog filter options (categories)' })
   async getBlogFilters() {
     return this.customerBlogService.getBlogFilters();
   }
 
   @Get('blog/:slug')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get published blog details by slug' })
   @ApiParam({ name: 'slug', required: true, type: String })
   async getBlogBySlug(@Param('slug') slug: string) {
@@ -104,6 +109,7 @@ export class CustomerController {
   }
 
   @Get('search')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({
     summary: 'Header autocomplete: matching published products and categories',
   })
@@ -124,6 +130,7 @@ export class CustomerController {
   }
 
   @Get('categories')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({
     summary: 'Get paginated published product categories for website',
   })
@@ -148,6 +155,7 @@ export class CustomerController {
   }
 
   @Get('category/:slug')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get a published product category by slug' })
   @ApiParam({ name: 'slug', required: true, type: String })
   async getCategoryBySlug(@Param('slug') slug: string) {
@@ -155,6 +163,7 @@ export class CustomerController {
   }
 
   @Get('store-filters')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({
     summary: 'Get store filter options (categories, price range, banners)',
   })
@@ -163,6 +172,7 @@ export class CustomerController {
   }
 
   @Get('all-products')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({
     summary:
       'Get store page products (one card per product; best in-stock lowest-price variant)',
@@ -211,6 +221,7 @@ export class CustomerController {
   }
 
   @Get('product/:slug')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({ summary: 'Get product details by slug for customer app' })
   @ApiParam({
     name: 'slug',
@@ -223,6 +234,7 @@ export class CustomerController {
   }
 
   @Get('reviews')
+  @CustomerApi({ allowGuest: true })
   @ApiOperation({
     summary: 'Get paginated approved reviews for the storefront',
   })

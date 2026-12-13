@@ -29,6 +29,12 @@ import { CustomerRecentlyViewedService } from './customer-recently-viewed.servic
 import { Offer } from 'src/entities/product/offer.entity';
 import { ShippingModule } from 'src/shipping/shipping.module';
 import { CustomerCategoryService } from './customer-category.service';
+import { CustomerPublicController } from './customer-public.controller';
+import { AnnouncementsModule } from 'src/announcements/announcements.module';
+import { CmsPageModule } from 'src/cms-page/cms-page.module';
+import { ContactUsLeadsModule } from 'src/contact-us-leads/contact-us-leads.module';
+import { CouponsModule } from 'src/coupons/coupons.module';
+import { NewsletterModule } from 'src/newsletter/newsletter.module';
 
 @Module({
   imports: [
@@ -54,8 +60,17 @@ import { CustomerCategoryService } from './customer-category.service';
     ]),
     CommonModule,
     ShippingModule,
+    AnnouncementsModule,
+    CmsPageModule,
+    ContactUsLeadsModule,
+    CouponsModule,
+    NewsletterModule,
   ],
-  controllers: [CustomerController, CustomerAuthController],
+  controllers: [
+    CustomerController,
+    CustomerAuthController,
+    CustomerPublicController,
+  ],
   providers: [
     CustomerService,
     CustomerAuthService,
